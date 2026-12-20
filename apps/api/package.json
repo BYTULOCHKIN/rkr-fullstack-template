@@ -14,7 +14,7 @@
         "smoke": "node ../../scripts/smoke.mjs"
     },
     "dependencies": {
-        "@nestjs/common": "^11",
+        "@nestjs/common": "^12",
         "@nestjs/core": "^11",
         "@nestjs/platform-express": "^11",
         "reflect-metadata": "latest",
