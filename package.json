@@ -39,7 +39,7 @@
         "dev:local": "node scripts/local.mjs"
     },
     "devDependencies": {
-        "npm-run-all2": "^8",
+        "npm-run-all2": "^9",
         "typescript": "^6.0.3",
         "typescript-eslint": "^8.76.0",
         "eslint": "^10",
