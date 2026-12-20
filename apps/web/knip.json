@@ -1,0 +1,11 @@
+{
+    "entry": [
+        "src/main.tsx",
+        "src/routes/**/*.tsx",
+        "src/components/Typography/Typography.tsx",
+        "src/lib/utils/focusFirstError.ts",
+        "src/hooks/useSetRootCustomProperty.ts",
+        "scripts/*.mjs"
+    ],
+    "project": ["src/**/*.{ts,tsx}", "scripts/*.mjs", "*.config.*", "e2e/*.ts"]
+}

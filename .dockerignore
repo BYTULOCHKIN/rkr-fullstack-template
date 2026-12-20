@@ -1,0 +1,13 @@
+.git
+**/node_modules
+**/.env*
+**/dist
+**/tmp
+**/coverage
+**/playwright-report
+**/test-results
+**/*.log
+**/*.local
+**/*.tsbuildinfo
+
+.local-data

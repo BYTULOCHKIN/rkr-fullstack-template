@@ -1,0 +1,46 @@
+{
+    "name": "@rkr/api",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "tsx watch --env-file-if-exists=../../.env src/main.ts",
+        "build": "tsc",
+        "start": "node dist/main.js",
+        "tsc": "tsc --noEmit",
+        "lint": "eslint src test --max-warnings 0",
+        "test": "vitest run test/unit",
+        "integration": "vitest run test/integration --no-file-parallelism --no-isolate",
+        "browser": "node test/browser.mjs",
+        "smoke": "node ../../scripts/smoke.mjs"
+    },
+    "dependencies": {
+        "@nestjs/common": "^11",
+        "@nestjs/core": "^11",
+        "@nestjs/platform-express": "^11",
+        "reflect-metadata": "latest",
+        "rxjs": "latest",
+        "express": "^5",
+        "zod": "^4",
+        "@rkr/database": "*",
+        "pg": "^8",
+        "pino": "latest",
+        "helmet": "latest",
+        "@nestjs/swagger": "^11",
+        "@nestjs/throttler": "^6",
+        "nestjs-zod": "^5",
+        "@rkr/contracts": "*",
+        "better-auth": "1.7.31",
+        "nodemailer": "latest",
+        "@react-email/render": "latest",
+        "react": "^19.3.1",
+        "drizzle-orm": "^0.45.2"
+    },
+    "devDependencies": {
+        "@types/express": "^5",
+        "supertest": "^7",
+        "@types/supertest": "^7",
+        "@types/pg": "^8",
+        "@types/nodemailer": "latest",
+        "@types/react": "^19"
+    }
+}

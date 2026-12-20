@@ -1,0 +1,87 @@
+@import url("./reset.css");
+
+:root {
+    color-scheme: light dark;
+
+    --canvas: light-dark(#ffffff, #13111d);
+    --surface: light-dark(#ffffff, #211e30);
+    --subtle: light-dark(#f4f2fd, #2c2546);
+    --tint: light-dark(#ded5ff, #403563);
+    --ink: light-dark(#1d1931, #faf9ff);
+    --muted: light-dark(#57516c, #cbc6dc);
+    --line: light-dark(#dedce6, #514b66);
+    --control: light-dark(#797389, #aca3c1);
+    --accent: light-dark(#5029ca, #d1c0ff);
+    --action: light-dark(#5935dd, #beaaff);
+    --action-text: light-dark(#ffffff, #211343);
+    --error: light-dark(#ad1634, #ff9bb2);
+    --ring: var(--accent);
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+    color-scheme: light;
+}
+
+body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: "Poppins", sans-serif;
+}
+
+a {
+    color: var(--accent);
+}
+
+input,
+select {
+    color: var(--ink);
+    background: var(--surface);
+    min-width: 0;
+    font: inherit;
+}
+
+input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+}
+
+:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+}
+
+@media (forced-colors: active) {
+    :root {
+        --ring: Highlight;
+    }
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+.skip {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    z-index: 10;
+    background: var(--surface);
+    padding: 12px;
+    border-radius: 8px;
+}
+
+.skip:not(:focus) {
+    transform: translateY(-200%);
+}

@@ -1,0 +1,54 @@
+import { filters } from '@rkr/contracts';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { createProject, projects } from '@/services/projects';
+import { Button } from '@/components/Button/Button';
+import { Editor } from './Editor';
+import { Private } from './Private';
+
+function Collection({ id }: { id: string }) {
+    const value = filters.safeParse(Object.fromEntries(new URLSearchParams(location.search)));
+    const { q, sort, page } = value.success ? value.data : filters.parse({});
+    const href = (n: number) => '?' + new URLSearchParams({ q, sort, page: String(n) });
+    const list = useQuery(projects(id, href(page)));
+    const add = useMutation({ mutationFn: createProject, onSuccess: () => list.refetch() });
+    return (
+        <>
+            <Editor
+                label="Create project"
+                save={async (value) => {
+                    await add.mutateAsync(value);
+                }}
+            />
+            {add.isError && <p role="alert">Could not save project.</p>}
+            <form method="get">
+                <label>
+                    Search projects
+                    <input name="q" defaultValue={q} maxLength={100} />
+                </label>
+                <label>
+                    Sort by
+                    <select name="sort" defaultValue={sort}>
+                        <option value="recent">Recently updated</option>
+                        <option value="name">Name</option>
+                    </select>
+                </label>
+                <Button type="submit">Apply filters</Button>
+            </form>
+            {page > 1 && <a href={href(page - 1)}>Previous page</a>}
+            {list.data?.length === 10 && page < 100000 && <a href={href(page + 1)}>Next page</a>}
+            {list.isPending && <p role="status">Loading projects…</p>}
+            {list.data?.length === 0 && <p>{q || page > 1 ? 'No matching projects.' : 'No projects yet.'}</p>}
+            {list.data?.map((p) => (
+                <article key={p.id}>
+                    <h2>
+                        <a href={'/projects/' + p.id}>{p.name}</a>
+                    </h2>
+                    <p>{p.description}</p>
+                </article>
+            ))}
+        </>
+    );
+}
+export function Projects() {
+    return <Private title="Projects">{({ user }) => <Collection id={user.id} />}</Private>;
+}

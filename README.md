@@ -1,0 +1,72 @@
+# RKR Full-stack Template
+
+React 19 and NestJS 11 on Node 24. PostgreSQL 18 stores Better Auth sessions and private projects. npm workspaces share Zod contracts and the Drizzle schema.
+
+## First start
+
+### Without Docker on Windows
+
+Run `npm ci`, then `npm run dev:local` from the root. This starts embedded PostgreSQL on 127.0.0.1:55439, migrates it and runs both applications. Open http://localhost:9777. Find verification and recovery messages as text files under `.local-data/mail`. This private, ignored directory contains development secrets and user data. Keep it local. This mode uses a separate database from Docker. To promote a verified user, stop local dev, run `npm run dev:local -- --admin email@example.com` and restart.
+
+### With Docker
+
+Use Node 24, npm 11 and Docker Compose v2. Run from the repository root.
+
+```sh
+npm ci
+npm run init -- my-studio
+npm run init -- my-studio --apply
+npm run setup
+npm run dev
+```
+
+The two init commands are optional. Preview first. Apply updates the root name, lockfile and default browser name. Setup generates local secrets on first use, preserves existing values, starts PostgreSQL and Mailpit, migrates and seeds roles. Leave the example file untouched. If you maintain your own local services, supply a dedicated local DATABASE_URL and SMTP_URL in .env and run `npm run setup -- --external`. Use only a development database.
+
+Open [the web app](http://localhost:9777), register and follow the confirmation in [Mailpit](http://localhost:8025). Sign in and open Projects. The command palette opens with Ctrl+K or Cmd+K. The demonstration gallery on the home page searches examples. Private pages search workspace destinations. Promote an existing verified account once with `npm run admin:bootstrap -- email@example.com`. Further changes go through the admin panel.
+
+Use the exact origin configured as APP_URL. The browser sends same-origin requests via the Vite proxy. The API binds to loopback port 3000 by default. See [development API docs](http://127.0.0.1:3000/api/docs). Authentication is handled separately at /api/auth. Session identifiers live in HttpOnly cookies. The browser does not need a client secret.
+
+## Google sign-in
+
+Follow the [Google OAuth setup guide and reusable checklist (Українською)](docs/google-oauth.md) for each product and environment. The local redirect URI is `http://localhost:9777/api/auth/callback/google`.
+
+## Development settings
+
+| Variable | Purpose |
+| --- | --- |
+| APP_URL | Web origin including scheme and port, no trailing slash |
+| BETTER_AUTH_SECRET | Per-environment random secret, at least 32 characters |
+| POSTGRES_PASSWORD | Local Compose database password, generated once |
+| DATABASE_URL | PostgreSQL connection string for the API and migrations |
+| SMTP_URL, MAIL_FROM | Server-only SMTP transport and sender |
+| GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET | Supply both to enable Google. Register APP_URL followed by /api/auth/callback/google with Google. |
+| PORT, HOST | API port and bind address. If changing the port export PORT to both dev processes. |
+| TRUST_PROXY | Only set to 1 behind a single trusted proxy |
+| VITE_APP_NAME | Optional public label in the web workspace |
+
+Server settings go in the root .env. Never expose credentials through VITE variables. Use separate secrets for each deployment. The development database listens on 127.0.0.1:5434 and Mailpit SMTP on 1025.
+
+## Commands
+
+| Command | Result |
+| --- | --- |
+| npm run dev:web / dev:api | Run just one application |
+| npm run infra:up / infra:down | Control local infrastructure while preserving volumes |
+| npm run db:generate | Generate SQL after editing the schema. Review and commit migration files. |
+| npm run db:migrate / db:seed | Apply SQL or add missing local roles |
+| npm run db:studio | Inspect the development database |
+| npm run check | Types, lint, unit tests, CLI tests, production builds, web dependency and gzip checks |
+| npm run test:integration | Disposable PostgreSQL and HTTP integration scenarios |
+| npm run e2e | Test the built applications and captured emails in three browser engines |
+| npm run smoke | Initialize, install, set up twice, build and probe a clean copy |
+| npm run build | Produce both production builds |
+
+Run `npx playwright install --only-shell chromium firefox webkit` and `npm run build` before browser tests. Integration, browser and clean-copy checks run with temporary embedded PostgreSQL locally and Testcontainers in CI. They do not use your development database. The browser tests intercept mail in a temporary directory. The web budget is 280,000 bytes of gzipped JavaScript across all chunks and 20,000 bytes of gzipped CSS.
+
+## Repository guide
+
+- The web workspace contains route files, UI primitives, feature modules and typed clients. Router construction and providers stay under app.
+- The API workspace contains Nest controllers, access checks, error mapping, logs and Better Auth configuration. Express dispatches Better Auth requests directly to its Node handler.
+- The contracts package exposes browser-safe request and response schemas. The database package owns Drizzle tables, migration history, connection management and the admin bootstrap.
+- [Product requirements](plans/fullstack.prd.md) and [implementation issues](plans/fullstack/) track the approved scope.
+- Read [operations](docs/operations.md), [release checks](docs/review.md) and [accessibility](docs/accessibility.md) before publishing.

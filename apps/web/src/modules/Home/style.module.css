@@ -1,0 +1,135 @@
+.page {
+    max-width: 1152px;
+    margin: auto;
+    padding: 0 5% 4rem;
+    color: var(--ink);
+}
+
+.bar,
+.bar strong,
+.row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.bar {
+    justify-content: space-between;
+    min-height: 96px;
+    flex-wrap: wrap;
+    padding: 16px 0;
+}
+
+.hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: radial-gradient(circle at 90% 10%, var(--tint), transparent 60%), var(--subtle);
+    padding: clamp(26px, 5vw, 68px);
+    border-radius: 24px;
+}
+
+.hero h1 {
+    font-size: clamp(34px, 6vw, 76px);
+    line-height: 1.05;
+    letter-spacing: -0.055em;
+    margin: 20px 0;
+}
+
+.hero span,
+.page small {
+    color: var(--accent);
+}
+
+.page small {
+    font: 700 13px monospace;
+    letter-spacing: 0.1em;
+}
+
+.art {
+    position: absolute;
+    right: 7%;
+    width: 26%;
+    top: 4%;
+    z-index: -1;
+}
+
+.art i {
+    display: block;
+    position: absolute;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 22%;
+    transform: scaleY(0.6) rotate(45deg);
+    background: linear-gradient(135deg, #b7acff, #4723d3);
+    box-shadow:
+        8px 8px #3517af,
+        22px 28px 40px #3721b641;
+}
+
+.art i:first-child {
+    translate: 0 32%;
+}
+
+.art i:nth-child(2) {
+    translate: 0 16%;
+    background: linear-gradient(135deg, #e9ecff, #8b76ff);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 24px;
+}
+
+.grid section {
+    padding: 24px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+}
+
+.grid section:last-child {
+    grid-column: 1/-1;
+}
+
+.grid h2 {
+    margin-bottom: 18px;
+}
+
+.row {
+    flex-wrap: wrap;
+}
+
+.form {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+}
+
+.theme {
+    border: 1px solid var(--control);
+    border-radius: 10px;
+    padding: 10px;
+    min-height: 48px;
+}
+
+.grid [role="status"]:not(:empty) {
+    margin-top: 8px;
+}
+
+.grid output {
+    min-width: 2ch;
+    text-align: center;
+}
+
+@media (max-width: 900px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .art {
+        display: none;
+    }
+}

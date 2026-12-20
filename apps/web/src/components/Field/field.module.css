@@ -1,0 +1,25 @@
+.field {
+    display: grid;
+    gap: 6px;
+    font-size: 0.875rem;
+}
+
+.field input {
+    padding: 8px 10px;
+    border: 1px solid var(--control);
+    border-radius: 8px;
+    font-size: 1rem;
+    width: 100%;
+}
+
+.field input[aria-invalid="true"] {
+    border-color: var(--error);
+}
+
+.field p {
+    color: var(--muted);
+}
+
+.error {
+    color: var(--error);
+}
