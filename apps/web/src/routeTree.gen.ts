@@ -34,6 +34,9 @@ const SettingsAppearanceLazyRouteImport = createFileRoute(
 )()
 const SettingsCloseLazyRouteImport = createFileRoute('/settings/close')()
 const SettingsEmailLazyRouteImport = createFileRoute('/settings/email')()
+const SettingsOrganizationLazyRouteImport = createFileRoute(
+  '/settings/organization',
+)()
 const SettingsProfileLazyRouteImport = createFileRoute('/settings/profile')()
 const SettingsSecurityLazyRouteImport = createFileRoute('/settings/security')()
 const SettingsSessionsLazyRouteImport = createFileRoute('/settings/sessions')()
@@ -140,6 +143,14 @@ const SettingsEmailLazyRoute = SettingsEmailLazyRouteImport.update({
 } as any).lazy(() =>
   import('./routes/settings.email.lazy').then((d) => d.Route),
 )
+const SettingsOrganizationLazyRoute =
+  SettingsOrganizationLazyRouteImport.update({
+    id: '/settings/organization',
+    path: '/settings/organization',
+    getParentRoute: () => rootRouteImport,
+  } as any).lazy(() =>
+    import('./routes/settings.organization.lazy').then((d) => d.Route),
+  )
 const SettingsProfileLazyRoute = SettingsProfileLazyRouteImport.update({
   id: '/settings/profile',
   path: '/settings/profile',
@@ -181,6 +192,7 @@ export interface FileRoutesByFullPath {
   '/settings/appearance': typeof SettingsAppearanceLazyRoute
   '/settings/close': typeof SettingsCloseLazyRoute
   '/settings/email': typeof SettingsEmailLazyRoute
+  '/settings/organization': typeof SettingsOrganizationLazyRoute
   '/settings/profile': typeof SettingsProfileLazyRoute
   '/settings/security': typeof SettingsSecurityLazyRoute
   '/settings/sessions': typeof SettingsSessionsLazyRoute
@@ -204,6 +216,7 @@ export interface FileRoutesByTo {
   '/settings/appearance': typeof SettingsAppearanceLazyRoute
   '/settings/close': typeof SettingsCloseLazyRoute
   '/settings/email': typeof SettingsEmailLazyRoute
+  '/settings/organization': typeof SettingsOrganizationLazyRoute
   '/settings/profile': typeof SettingsProfileLazyRoute
   '/settings/security': typeof SettingsSecurityLazyRoute
   '/settings/sessions': typeof SettingsSessionsLazyRoute
@@ -228,6 +241,7 @@ export interface FileRoutesById {
   '/settings/appearance': typeof SettingsAppearanceLazyRoute
   '/settings/close': typeof SettingsCloseLazyRoute
   '/settings/email': typeof SettingsEmailLazyRoute
+  '/settings/organization': typeof SettingsOrganizationLazyRoute
   '/settings/profile': typeof SettingsProfileLazyRoute
   '/settings/security': typeof SettingsSecurityLazyRoute
   '/settings/sessions': typeof SettingsSessionsLazyRoute
@@ -253,6 +267,7 @@ export interface FileRouteTypes {
     | '/settings/appearance'
     | '/settings/close'
     | '/settings/email'
+    | '/settings/organization'
     | '/settings/profile'
     | '/settings/security'
     | '/settings/sessions'
@@ -276,6 +291,7 @@ export interface FileRouteTypes {
     | '/settings/appearance'
     | '/settings/close'
     | '/settings/email'
+    | '/settings/organization'
     | '/settings/profile'
     | '/settings/security'
     | '/settings/sessions'
@@ -299,6 +315,7 @@ export interface FileRouteTypes {
     | '/settings/appearance'
     | '/settings/close'
     | '/settings/email'
+    | '/settings/organization'
     | '/settings/profile'
     | '/settings/security'
     | '/settings/sessions'
@@ -323,6 +340,7 @@ export interface RootRouteChildren {
   SettingsAppearanceLazyRoute: typeof SettingsAppearanceLazyRoute
   SettingsCloseLazyRoute: typeof SettingsCloseLazyRoute
   SettingsEmailLazyRoute: typeof SettingsEmailLazyRoute
+  SettingsOrganizationLazyRoute: typeof SettingsOrganizationLazyRoute
   SettingsProfileLazyRoute: typeof SettingsProfileLazyRoute
   SettingsSecurityLazyRoute: typeof SettingsSecurityLazyRoute
   SettingsSessionsLazyRoute: typeof SettingsSessionsLazyRoute
@@ -456,6 +474,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsEmailLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings/organization': {
+      id: '/settings/organization'
+      path: '/settings/organization'
+      fullPath: '/settings/organization'
+      preLoaderRoute: typeof SettingsOrganizationLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings/profile': {
       id: '/settings/profile'
       path: '/settings/profile'
@@ -499,6 +524,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsAppearanceLazyRoute: SettingsAppearanceLazyRoute,
   SettingsCloseLazyRoute: SettingsCloseLazyRoute,
   SettingsEmailLazyRoute: SettingsEmailLazyRoute,
+  SettingsOrganizationLazyRoute: SettingsOrganizationLazyRoute,
   SettingsProfileLazyRoute: SettingsProfileLazyRoute,
   SettingsSecurityLazyRoute: SettingsSecurityLazyRoute,
   SettingsSessionsLazyRoute: SettingsSessionsLazyRoute,

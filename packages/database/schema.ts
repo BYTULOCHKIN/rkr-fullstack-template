@@ -1,4 +1,5 @@
 import {
+    customType,
     primaryKey,
     foreignKey,
     jsonb,
@@ -120,7 +121,7 @@ export const memberships = pgTable(
 );
 const recordOwner = () => ({
     organizationId: organizationId(),
-    userId: text('user_id').notNull(),
+    userId: text('user_id'),
     assigneeId: text('assignee_id'),
 });
 
@@ -203,3 +204,11 @@ export const invitations = pgTable(
     },
     (t) => [uniqueIndex('invite_recipient').on(t.organizationId, t.email)],
 );
+
+const bytes = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
+export const organizationAvatars = pgTable('organization_avatars', {
+    organizationId: organizationId().primaryKey(),
+    version: uuid('version').notNull().defaultRandom(),
+    image: bytes('image').notNull(),
+    still: bytes('still'),
+});

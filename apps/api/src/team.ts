@@ -14,6 +14,14 @@ export function record(actor: Pick<Actor, 'tx' | 'orgId' | 'user'>, action: stri
 }
 export const membership = (org: string, id: string) => and(eq(m.organizationId, org), eq(m.userId, id));
 
+export async function requireAnotherAdmin(a: Actor) {
+    const admins = await a.tx
+        .select({ id: m.userId })
+        .from(m)
+        .where(and(eq(m.organizationId, a.orgId), eq(m.role, 'admin')))
+        .limit(2);
+    if (admins.length < 2) throw new ConflictException();
+}
 @Scoped()
 @Controller('api/v1/team')
 export class Team {
@@ -96,14 +104,7 @@ export class Team {
             .where(membership(a.orgId, id));
         if (!row) throw new NotFoundException();
         if (role === row.role) return { role };
-        if (role === 'member') {
-            const admins = await a.tx
-                .select({ id: m.userId })
-                .from(m)
-                .where(and(eq(m.organizationId, a.orgId), eq(m.role, 'admin')))
-                .limit(2);
-            if (admins.length < 2) throw new ConflictException();
-        }
+        if (role === 'member') await requireAnotherAdmin(a);
         await a.tx.update(m).set({ role }).where(membership(a.orgId, id));
         await record(a, 'Role changed', row.email, row.role + ' to ' + role);
         return { role };

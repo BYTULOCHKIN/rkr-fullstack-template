@@ -77,7 +77,7 @@ test('verified member manages the workspace and account security', async ({ page
         await page.keyboard.press('Escape');
         await expect(account).toBeFocused();
         await page.keyboard.press('Tab');
-        await expect(drawer.getByRole('link').first()).toBeFocused();
+        await expect(drawer.getByRole('button', { name: /^Switch organization/ })).toBeFocused();
         await page.keyboard.press('Shift+Tab');
         await expect(account).toBeFocused();
         await expect(drawer.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page');
@@ -271,7 +271,21 @@ test('organization administrators invite members and control record visibility',
     const { click, fill, audit } = await verifiedMember(page);
     await page.setViewportSize({ width: 320, height: 720 });
     await click('Open navigation');
-    await click('Switch organization');
+    const switcher = page.getByRole('button', { name: /^Switch organization,/ });
+    const picker = page.getByRole('dialog', { name: 'Organizations', exact: true });
+    await switcher.click();
+    await expect(picker).toBeVisible();
+    await expect(picker).toHaveCSS('opacity', '1');
+    await expect(picker.getByRole('button', { name: 'Test Owner workspace' })).toHaveAttribute('aria-current', 'true');
+    await expect
+        .poll(async () => (await picker.boundingBox())!.y - (await switcher.boundingBox())!.y)
+        .toBeGreaterThan(40);
+    await audit();
+    await click('Add organization');
+    await click('Cancel');
+    await expect(switcher).toBeFocused();
+    await switcher.click();
+    await click('Add organization');
     await fill('Organization name', 'North studio');
     await Promise.all([
         page.waitForEvent('framenavigated', (frame) => frame === page.mainFrame()),
@@ -279,8 +293,30 @@ test('organization administrators invite members and control record visibility',
     ]);
     await expect(page.getByText('Welcome, Test Owner.')).toBeVisible();
     await page.reload();
+    await page.setViewportSize({ width: 1280, height: 840 });
+    await expect(switcher).toContainText('North studio');
+    await switcher.press('Enter');
+    await expect(picker.getByRole('button', { name: 'North studio' })).toHaveAttribute('aria-current', 'true');
+    await expect
+        .poll(async () => (await picker.boundingBox())!.x - (await switcher.boundingBox())!.x)
+        .toBeGreaterThan(200);
+    await page.keyboard.press('ArrowDown');
+    await expect(picker.getByRole('button', { name: 'North studio' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(switcher).toBeFocused();
+    await expect(picker).toBeHidden();
+    await click('Collapse sidebar');
+    await switcher.click();
+    await expect(picker.getByRole('button', { name: 'Test Owner workspace' })).toBeFocused();
+    await page.keyboard.press('1');
+    await expect(switcher).toContainText('Test Owner workspace');
+    await switcher.click();
+    await picker.getByRole('button', { name: 'North studio' }).click();
+    await expect(switcher).toContainText('North studio');
+    await click('Expand sidebar');
+    await page.setViewportSize({ width: 320, height: 720 });
     await click('Open navigation');
-    await expect(page.getByRole('link', { name: 'North studio' })).toBeVisible();
+    await expect(switcher).toContainText('North studio');
     await page.getByRole('link', { name: 'Team', exact: true }).click();
     await click('Metadata Test Owner');
     await click('Add field');
@@ -356,6 +392,58 @@ test('organization administrators invite members and control record visibility',
         await expect(page.getByText('Invitation accepted')).toBeVisible();
         await expect(page.getByText('Permissions changed')).toBeVisible();
         await audit();
+        await click('Open navigation');
+        await switcher.click();
+        await picker.getByRole('link', { name: 'Organization settings' }).click();
+        const members = page.getByRole('list', { name: 'Organization members' });
+        await expect(members.getByRole('listitem')).toHaveCount(2);
+        await expect(members).toContainText('Test Owner (you)');
+        await expect(members).toContainText('New teammate');
+        await expect(page.getByRole('button', { name: 'Leave organization' })).toBeDisabled();
+        const upload = page.getByLabel('Organization avatar file');
+        await upload.setInputFiles({ name: 'bad.png', mimeType: 'image/png', buffer: Buffer.from('invalid') });
+        await expect(page.getByText(/Could not update avatar/)).toBeVisible();
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await upload.setInputFiles({
+            name: 'team.gif',
+            mimeType: 'image/gif',
+            buffer: Buffer.from(
+                '47494638396101000100800000ff660a0000ff21f904000a0000002c000000000100010000020244010021f904000a0000002c00000000010001000002024c01003b',
+                'hex'
+            ),
+        });
+        await expect(page.getByText('Avatar updated.')).toBeVisible();
+        const photo = page.getByRole('img', { name: 'Organization avatar' }).locator('img');
+        await expect(photo).toHaveJSProperty('naturalWidth', 192);
+        await expect(photo).toHaveJSProperty('currentSrc', (await photo.getAttribute('src')) + '?still=1');
+        await audit();
+        expect(await page.evaluate<number>('document.documentElement.scrollWidth')).toBeLessThanOrEqual(320);
+        await click('Remove avatar');
+        await expect(page.getByText('Avatar removed.')).toBeVisible();
+
+        await guest
+            .getByRole('navigation', { name: 'Workspace' })
+            .getByRole('link', { name: 'Organization', exact: true })
+            .click();
+        await expect(guest.getByRole('list', { name: 'Organization members' })).toContainText('New teammate (you)');
+        await expect(guest.getByRole('link', { name: 'Manage team' })).toHaveCount(0);
+        await expect(guest.getByRole('button', { name: /avatar|Delete organization/i })).toHaveCount(0);
+        await guest.getByRole('button', { name: 'Leave organization' }).click();
+        await guest.getByRole('button', { name: 'Confirm leaving' }).click();
+        await expect(guest.getByRole('button', { name: /^Switch organization,/ })).toContainText(
+            'New teammate workspace'
+        );
+
+        await click('Delete organization');
+        const confirm = page.getByRole('button', { name: 'Delete permanently' });
+        await fill('Type the organization name to confirm', 'Other');
+        await expect(confirm).toBeDisabled();
+        await fill('Type the organization name to confirm', 'North studio');
+        await audit();
+        await confirm.click();
+        await expect(page).toHaveURL(/\/dashboard$/);
+        await click('Open navigation');
+        await expect(switcher).toContainText('Test Owner workspace');
     } finally {
         await context.close();
     }

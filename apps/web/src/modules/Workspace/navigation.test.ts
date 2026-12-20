@@ -21,6 +21,7 @@ it('separates organization, platform and CRM rights', () => {
     const items = () => workspacePages(true, space).map((p) => p.href);
     expect(items()).toContain('/admin/users');
     expect(items()).not.toContain('/team');
+    expect(items()).toContain('/settings/organization');
     expect(can(space, 'projects', 'delete')).toBe(false);
     space.policy.clients.read = false;
     expect(items()).not.toContain('/clients');

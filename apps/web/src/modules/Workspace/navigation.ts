@@ -9,6 +9,7 @@ const pages: Page[] = [
     { name: 'Projects', href: '/projects', icon: 'projects', group: 'Workspace' },
     { name: 'Team', href: '/team', icon: 'users', group: 'Organization' },
     { name: 'Users', href: '/admin/users', icon: 'users', group: 'Platform' },
+    { name: 'Organization', href: '/settings/organization', icon: 'organization', group: 'Settings' },
     { name: 'Profile', href: '/settings/profile', icon: 'profile', group: 'Settings' },
     { name: 'Security', href: '/settings/security', icon: 'security', group: 'Settings' },
     { name: 'Sessions', href: '/settings/sessions', icon: 'sessions', group: 'Settings' },

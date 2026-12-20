@@ -85,7 +85,16 @@ export const defaults = {
     scope: 'ownOrAssigned',
 } as const;
 export const policySchema = z.strictObject({ clients: grants.default(defaults), projects: grants.default(defaults) });
-export const organization = z.object({ id: z.uuid(), name: z.string(), role: organizationRole, policy: policySchema });
+export const avatarLimit = 2 * 1024 * 1024;
+export const avatarResult = z.object({ avatar: z.uuid().nullable() });
+export const confirmOrganization = z.strictObject({ confirm: z.string().min(1) });
+export const organization = z.object({
+    id: z.uuid(),
+    name: z.string(),
+    role: organizationRole,
+    policy: policySchema,
+    avatar: avatarResult.shape.avatar.optional(),
+});
 export type Space = z.infer<typeof organization>;
 
 export const createdSpace = z.object({ id: z.uuid() });
@@ -137,3 +146,5 @@ export const historyPage = z.strictObject({
     ),
     hasMore: z.boolean(),
 });
+
+export const organizationMember = teamMember.pick({ id: true, name: true, role: true });

@@ -24,9 +24,10 @@ type Tx = Parameters<Parameters<NonNullable<Database['client']>['db']['transacti
 
 async function list(tx: Tx, userId: string) {
     const rows = await tx
-        .select({ id: o.id, name: o.name, role: m.role, policy: o.policy })
+        .select({ id: o.id, name: o.name, role: m.role, policy: o.policy, avatar: schema.organizationAvatars.version })
         .from(m)
         .innerJoin(o, eq(m.organizationId, o.id))
+        .leftJoin(schema.organizationAvatars, eq(o.id, schema.organizationAvatars.organizationId))
         .where(eq(m.userId, userId))
         .orderBy(asc(m.createdAt), o.id);
     return rows.map((row) => ({ ...row, policy: policySchema.parse(row.policy) }));
@@ -82,7 +83,10 @@ export class WorkspaceAccess implements NestInterceptor {
             this.store.client!.db.transaction(async (tx) => {
                 const header = req.get('X-Organization');
                 let id: string;
-                if (header !== undefined) id = z.uuid().parse(header);
+                if (req.params.organizationId !== undefined) {
+                    id = z.uuid().parse(req.params.organizationId);
+                    if (header !== undefined && header !== id) throw new ForbiddenException();
+                } else if (header !== undefined) id = z.uuid().parse(header);
                 else {
                     const available = await spaces(tx, actor.user);
                     if (available.length !== 1) throw new ForbiddenException();

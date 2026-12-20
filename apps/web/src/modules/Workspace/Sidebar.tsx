@@ -53,13 +53,16 @@ export function Sidebar({ account, mobile = false }: { account: Account; mobile?
     return (
         <div className={s.sidebar}>
             <div className={s.brand}>
-                <a href="/dashboard" aria-label={space?.name ?? env.VITE_APP_NAME}>
-                    <span className={s.mark}>
-                        <Icon name="logo" size={22} />
-                    </span>
-                    <strong>{space?.name ?? env.VITE_APP_NAME}</strong>
-                </a>
-                <Switcher />
+                {space ? (
+                    <Switcher active={space} />
+                ) : (
+                    <a href="/dashboard" aria-label={env.VITE_APP_NAME}>
+                        <span className={s.mark}>
+                            <Icon name="logo" size={22} />
+                        </span>
+                        <strong>{env.VITE_APP_NAME}</strong>
+                    </a>
+                )}
                 {mobile && (
                     <Dialog.Close className={s.control} aria-label="Close navigation">
                         <Icon name="close" />

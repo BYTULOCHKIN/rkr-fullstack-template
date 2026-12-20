@@ -1,3 +1,4 @@
+import { OrganizationSettings } from './organization-settings.js';
 import { Invitations, Join } from './invitations.js';
 import { Assignments } from './assignments.js';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
@@ -91,6 +92,7 @@ class Profile {
         Health,
         Profile,
         Organizations,
+        OrganizationSettings,
         Team,
         Invitations,
         Join,

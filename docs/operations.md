@@ -6,6 +6,8 @@ Name the API service api on a private network. Expose web on port 8080 behind TL
 
 ## Organization upgrade
 
+Migration 0008 adds private avatar storage and allows an empty creator reference when a member leaves. Back up the database and run the migration before starting the updated API. Install optional dependencies for the deployment platform so Sharp can load its native image decoder. Allow 3 MiB request bodies at the reverse proxy for a 2 MiB file plus multipart headers. Include the organization_avatars table in backups.
+
 Back up before applying migrations 0006 and 0007. Drain the old API and coordinate the web and API rollout. Existing accounts each receive one organization and an admin membership. Existing client and project IDs stay stable. Compare row counts before and after migration and check that every record references a membership in the same organization. The previous API cannot insert rows without an organization.
 
 Forward the X-Organization request header. Keep invitation fragments intact in email links and serve /join through the SPA fallback. Disable link rewriting that discards fragments. Avoid logging request bodies, including invitation acceptance, and limit access to organization events. See the [workspace guide](organizations.md).
