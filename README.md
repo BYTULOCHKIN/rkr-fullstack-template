@@ -1,6 +1,6 @@
 # RKR Full-stack Template
 
-React 19 and NestJS 11 on Node 24. PostgreSQL 18 stores Better Auth sessions and private projects. npm workspaces share Zod contracts and the Drizzle schema.
+React 19 and NestJS 11 on Node 24. PostgreSQL 18 stores Better Auth sessions, organization memberships, clients and projects. npm workspaces share Zod contracts and the Drizzle schema.
 
 ## First start
 
@@ -22,9 +22,13 @@ npm run dev
 
 The two init commands are optional. Preview first. Apply updates the root name, lockfile and default browser name. Setup generates local secrets on first use, preserves existing values, starts PostgreSQL and Mailpit, migrates and seeds roles. Leave the example file untouched. If you maintain your own local services, supply a dedicated local DATABASE_URL and SMTP_URL in .env and run `npm run setup -- --external`. Use only a development database.
 
-Open [the web app](http://localhost:9777), register and follow the confirmation in [Mailpit](http://localhost:8025). Sign in and open Projects. The command palette opens with Ctrl+K or Cmd+K. The home page opens sign-in, or the dashboard for a verified session. Visit [/examples](http://localhost:9777/examples) for the component gallery. The Mono palette follows the system until you use the brightness button or Ctrl/⌘+Shift+D. Private pages search workspace destinations. Promote an existing verified account once with `npm run admin:bootstrap -- email@example.com`. Further changes go through the admin panel.
+Open [the web app](http://localhost:9777), register and follow the confirmation in [Mailpit](http://localhost:8025). Sign in and open Projects. The command palette opens with Ctrl+K or Cmd+K. The home page opens sign-in, or the dashboard for a verified session. Visit [/examples](http://localhost:9777/examples) for the component gallery. [Appearance](http://localhost:9777/settings/appearance) offers six palettes and System, Light or Dark mode. The browser remembers both settings independently. The brightness button and Ctrl/⌘+Shift+D switch modes without changing the palette. Reset to defaults restores Mono and System. Private pages search workspace destinations. Promote an existing verified account once with `npm run admin:bootstrap -- email@example.com`. Further changes go through the admin panel.
 
 Use the exact origin configured as APP_URL. The browser sends same-origin requests via the Vite proxy. The API binds to loopback port 3000 by default. See [development API docs](http://127.0.0.1:3000/api/docs). Authentication is handled separately at /api/auth. Session identifiers live in HttpOnly cookies. The browser does not need a client secret.
+
+## Organizations
+
+Use the sidebar to switch workspaces. Organization administrators can invite members, set permissions, edit private member metadata and review changes in Team. See the [organization guide in Ukrainian](docs/organizations.md) for onboarding, migration and API details.
 
 ## Two-factor authentication
 
@@ -32,7 +36,7 @@ Open [Security](http://localhost:9777/settings/security) to enroll an authentica
 
 ## Google sign-in
 
-Follow the [Google OAuth setup guide and reusable checklist (Українською)](docs/google-oauth.md) for each product and environment. The local redirect URI is `http://localhost:9777/api/auth/callback/google`.
+Start with the [Google sign-in walkthrough in Ukrainian](docs/google-sign-in.md) to choose the project owner and configure local login. Use the [OAuth deployment checklist](docs/google-oauth.md) for each new environment. The local redirect URI is `http://localhost:9777/api/auth/callback/google`.
 
 ## Development settings
 

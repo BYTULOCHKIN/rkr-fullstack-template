@@ -1,0 +1,95 @@
+.panel,
+.stack {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.panel {
+    font-size: 0.875rem;
+}
+
+.actions,
+.row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.row {
+    justify-content: space-between;
+}
+
+.badge {
+    color: var(--accent-ink);
+    background: var(--tint);
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8rem;
+}
+
+.panel article {
+    background: var(--surface);
+}
+
+.panel h2 {
+    font-size: 1rem;
+}
+
+.panel small {
+    color: var(--muted);
+}
+
+.panel :is(input, select) {
+    min-width: 0;
+}
+
+.panel fieldset {
+    min-inline-size: 0;
+    border: 1px solid var(--line);
+    padding: 1rem;
+}
+
+.panel label.check {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem;
+}
+
+.panel label.check input {
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--accent-ink);
+}
+
+.panel select {
+    max-width: 100%;
+}
+
+.stack fieldset {
+    min-width: 0;
+    border: 1px solid var(--line);
+    padding: 0.75rem;
+}
+
+.stack label {
+    display: grid;
+    gap: 0.375rem;
+    min-width: 0;
+}
+
+.stack :is(input, select) {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.5rem;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    padding: 0.5rem;
+}
+
+.panel article,
+.panel strong {
+    overflow-wrap: anywhere;
+}

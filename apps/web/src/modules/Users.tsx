@@ -39,7 +39,7 @@ function Directory({ id }: { id: string }) {
                             disabled={change.isPending}
                             onClick={() => change.mutate({ id: u.id, role: u.role === 'admin' ? 'member' : 'admin' })}
                         >
-                            {u.role === 'admin' ? 'Remove admin access' : 'Make admin'}
+                            {u.role === 'admin' ? 'Remove platform admin access' : 'Make platform admin'}
                         </Button>
                     )}
                 </article>
@@ -49,7 +49,7 @@ function Directory({ id }: { id: string }) {
 }
 export function Users() {
     return (
-        <Private title="Users">
+        <Private title="Platform users">
             {({ user }) =>
                 'role' in user && user.role === 'admin' ? <Directory id={user.id} /> : <p role="alert">Access denied</p>
             }

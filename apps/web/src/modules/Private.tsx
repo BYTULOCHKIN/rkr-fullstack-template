@@ -6,6 +6,7 @@ import { auth, useProviders } from '@/services/identity';
 import { Button } from '@/components/Button/Button';
 import { check } from './AccountForm';
 import { Shell } from './Shell';
+import { Organization } from './Workspace/Organization';
 
 type Member = typeof auth.$Infer.Session;
 export function Private({
@@ -47,33 +48,26 @@ export function Private({
             </Shell>
         );
     return (
-        <Shell
-            title={title}
-            nav={
-                <>
-                    <a href="/dashboard">Dashboard</a>
-                    <a href="/projects">Projects</a>
-                    {'role' in data.user && data.user.role === 'admin' && <a href="/admin/users">Users</a>}
-                    <a href="/settings/sessions">Sessions</a>
-                    <a href="/settings/profile">Profile</a>
-                    <a href="/settings/security">Security</a>
-                    <Button
-                        onClick={async () => {
-                            try {
-                                check(await auth.signOut());
-                                client.clear();
-                                location.replace('/sign-in');
-                            } catch {
-                                toast.error('Could not sign out. Try again.');
-                            }
-                        }}
-                    >
-                        Sign out
-                    </Button>
-                </>
-            }
-        >
-            {children(data, required)}
-        </Shell>
+        <Organization bypass={required && !data.user.twoFactorEnabled} userId={data.user.id}>
+            <Shell
+                title={title}
+                account={{
+                    name: data.user.name,
+                    email: data.user.email,
+                    admin,
+                    signOut: async () => {
+                        try {
+                            check(await auth.signOut());
+                            client.clear();
+                            location.replace('/sign-in');
+                        } catch {
+                            toast.error('Could not sign out. Try again.');
+                        }
+                    },
+                }}
+            >
+                {children(data, required)}
+            </Shell>
+        </Organization>
     );
 }

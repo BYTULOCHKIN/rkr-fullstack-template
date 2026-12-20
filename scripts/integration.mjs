@@ -26,6 +26,7 @@ async function start() {
         user: "postgres",
         password,
         port: p,
+        initdbFlags: ["--encoding=UTF8"],
         postgresFlags: ["-c", "io_method=sync"],
         persistent: true,
         onLog: () => {},

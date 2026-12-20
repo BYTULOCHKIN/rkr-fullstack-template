@@ -1,5 +1,7 @@
 # Google OAuth для нового проєкту
 
+Якщо налаштовуєш вхід уперше, почни з [пояснення OAuth, вибору акаунта та прикладу для локальної розробки](google-sign-in.md).
+
 Код входу вже є в шаблоні. Для нового застосунку налаштуй Google Cloud і передай дві змінні серверу. Якщо Google-вхід не потрібен, залиш обидва значення порожніми. Кнопка зникне, а вхід через email і пароль працюватиме далі.
 
 ## Як організувати кілька проєктів
@@ -18,7 +20,7 @@
 
 1. У [Google Cloud Console](https://console.cloud.google.com/projectcreate) створи або вибери проєкт потрібного середовища. Перевір його назву у верхній панелі.
 2. Відкрий [Google Auth Platform → Branding](https://console.cloud.google.com/auth/branding). Якщо бачиш **Get started**, заповни назву застосунку, адресу підтримки та контакт розробника. Для публічного застосунку підготуй домен, домашню сторінку й політику приватності.
-3. У [Audience](https://console.cloud.google.com/auth/audience) вибери **External** для звичайних Google-акаунтів. **Internal** підходить для доступу лише в межах відповідної Google Workspace організації. Для External у статусі Testing додай адреси команди до **Test users**.
+3. У [Audience](https://console.cloud.google.com/auth/audience) вибери **External** для звичайних Google-акаунтів. **Internal** підходить для доступу лише в межах відповідної Google Workspace організації. Для базового входу через Google діє [виняток у режимі Testing](https://support.google.com/cloud/answer/15549945?hl=en). Якщо запитуєш додаткові дозволи, додай адреси команди до **Test users**.
 4. Перевір [Data Access](https://console.cloud.google.com/auth/scopes). Для входу шаблон запитує лише `openid`, `email` і `profile`. Доступ до Gmail, Calendar чи Drive для цього не потрібен.
 5. Відкрий [Clients](https://console.cloud.google.com/auth/clients) → **Create client** → **Web application**. Назви клієнт за продуктом і середовищем.
 
@@ -53,9 +55,9 @@ GOOGLE_CLIENT_SECRET=replace-with-client-secret
 
 ## 4. Перевір вхід
 
-1. Відкрий [список провайдерів](http://localhost:9777/api/v1/providers). Відповідь `{"google":true}` означає, що сервер бачить обидва значення. Їхню дійсність перевірить Google під час входу.
+1. Відкрий [список провайдерів](http://localhost:9777/api/v1/providers). Значення `true` у полі `google` означає, що сервер бачить обидва значення. Їхню дійсність перевірить Google під час входу.
 2. У приватному вікні відкрий [сторінку входу](http://localhost:9777/sign-in), натисни **Continue with Google** і вибери тестовий акаунт.
-3. Після повернення очікуй `/dashboard`. Це кінцева сторінка застосунку. Google повертає браузер спочатку до обробника Better Auth.
+3. Google поверне браузер до обробника Better Auth. Якщо з’явиться запит [2FA](two-factor.md), введи код. Після успішного входу відкриється `/dashboard`.
 4. Перезавантаж сторінку, перевір профіль, вийди та переконайся, що `/projects` знову вимагає входу.
 5. Перед релізом перевір статус публікації в **Audience**, виконай запити Google щодо верифікації, якщо вони є, і повтори вхід на бойовому домені. Для публічного External застосунку перевір доступ із незалежного акаунта.
 

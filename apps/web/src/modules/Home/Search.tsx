@@ -5,14 +5,8 @@ import { formatForDisplay, useHotkey } from '@tanstack/react-hotkeys';
 import { examples } from './constants';
 import s from './search.module.css';
 
-const pages: Record<string, string> = {
-    Dashboard: '/dashboard',
-    Projects: '/projects',
-    Profile: '/settings/profile',
-    Security: '/settings/security',
-    Sessions: '/settings/sessions',
-};
-export function Search({ workspace = false }: { workspace?: boolean }) {
+export function Search({ pages }: { pages?: { name: string; href: string }[] }) {
+    const workspace = !!pages;
     const listId = useId();
     const input = useRef<HTMLInputElement>(null);
     const previous = useRef<HTMLElement | null>(null);
@@ -23,7 +17,7 @@ export function Search({ workspace = false }: { workspace?: boolean }) {
         previous.current = null;
         setOpen(false);
     });
-    const items = (workspace ? Object.keys(pages) : examples).filter((name) =>
+    const items = (pages ? pages.map((p) => p.name) : examples).filter((name) =>
         name.toLowerCase().includes(query.trim().toLowerCase())
     );
     useHotkey(
@@ -57,12 +51,14 @@ export function Search({ workspace = false }: { workspace?: boolean }) {
                     setQuery('');
                     setOpen(false);
                     previous.current = null;
-                    if (workspace) location.assign(pages[value]);
-                    else requestAnimationFrame(() => document.getElementById(value)?.focus());
+                    if (pages) {
+                        const match = pages.find((p) => p.name === value);
+                        if (match) location.assign(match.href);
+                    } else requestAnimationFrame(() => document.getElementById(value)?.focus());
                 }
             }}
         >
-            <div ref={wrapper} className={s.search}>
+            <div ref={wrapper} className={s.search} data-workspace={workspace}>
                 <svg
                     aria-hidden="true"
                     width="20"

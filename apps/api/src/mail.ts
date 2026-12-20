@@ -1,7 +1,7 @@
 import nodemailer from 'nodemailer';
 import { renderMail, type Subject } from './mail-template.js';
 
-export type Deliver = (to: string, subject: Subject, url?: string) => Promise<void>;
+export type Deliver = (to: string, subject: Subject, url?: string, team?: string) => Promise<void>;
 
 export function mailSettings(env: NodeJS.ProcessEnv) {
     const provider = env.MAIL_PROVIDER || 'smtp';
@@ -29,8 +29,8 @@ export function mailSettings(env: NodeJS.ProcessEnv) {
 export function createMailer(env: NodeJS.ProcessEnv): Deliver {
     const { from, brand, transport } = mailSettings(env);
     const smtp = nodemailer.createTransport(transport);
-    return async (to, subject, url) => {
-        const content = await renderMail(brand, subject, url);
+    return async (to, subject, url, team) => {
+        const content = await renderMail(brand, subject, url, team);
         await smtp.sendMail({ from, to, subject, ...content });
     };
 }

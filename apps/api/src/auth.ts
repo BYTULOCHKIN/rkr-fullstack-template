@@ -59,7 +59,16 @@ export function identity(client: ReturnType<typeof connect>, send: Deliver) {
         },
         rateLimit: {
             enabled: true,
-            ...(process.env.NODE_ENV === 'test' ? { customRules: { '/sign-in/email': { window: 60, max: 12 } } } : {}),
+            // The test browsers share one loopback IP while verifying multiple accounts.
+            ...(process.env.NODE_ENV === 'test'
+                ? {
+                      customRules: {
+                          '/sign-in/email': { window: 60, max: 12 },
+                          '/get-session': { window: 60, max: 300 },
+                          '/sign-up/email': { window: 60, max: 12 },
+                      },
+                  }
+                : {}),
             window: 60,
             max: 100,
         },

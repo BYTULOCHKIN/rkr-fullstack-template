@@ -23,6 +23,7 @@ const pg = new EmbeddedPostgres({
     port: 55439,
     user: "postgres",
     password,
+    initdbFlags: ["--encoding=UTF8"],
     postgresFlags: ["-c", "io_method=sync", "-c", "listen_addresses=127.0.0.1"],
     persistent: true,
     onLog: () => {},

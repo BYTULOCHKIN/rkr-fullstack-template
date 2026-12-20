@@ -1,25 +1,41 @@
-import { filters } from '@rkr/contracts';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { can, filters } from '@rkr/contracts';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { dashboardKey } from '@/services/dashboard';
 import { createProject, projects } from '@/services/projects';
+import { useSpace } from '@/services/spaces';
 import { Button } from '@/components/Button/Button';
+import { Assignment } from './Assignment';
 import { Editor } from './Editor';
 import { Private } from './Private';
 
 function Collection({ id }: { id: string }) {
+    const space = useSpace();
     const value = filters.safeParse(Object.fromEntries(new URLSearchParams(location.search)));
     const { q, sort, page } = value.success ? value.data : filters.parse({});
     const href = (n: number) => '?' + new URLSearchParams({ q, sort, page: String(n) });
-    const list = useQuery(projects(id, href(page)));
-    const add = useMutation({ mutationFn: createProject, onSuccess: () => list.refetch() });
+    const list = useQuery({ ...projects(space, id, href(page)), enabled: can(space, 'projects', 'read') });
+    const cache = useQueryClient();
+    const add = useMutation({
+        mutationFn: (value: unknown) => createProject(space, value),
+        onSuccess: () => {
+            void cache.invalidateQueries({ queryKey: dashboardKey(id) });
+            return list.refetch();
+        },
+    });
+    if (!can(space, 'projects', 'read')) return <p role="alert">Access denied</p>;
     return (
         <>
-            <Editor
-                label="Create project"
-                save={async (value) => {
-                    await add.mutateAsync(value);
-                }}
-            />
-            {add.isError && <p role="alert">Could not save project.</p>}
+            {can(space, 'projects', 'create') && (
+                <section id="new-project" aria-label="New project" tabIndex={-1}>
+                    <Editor
+                        label="Create project"
+                        save={async (value) => {
+                            await add.mutateAsync(value);
+                        }}
+                    />
+                    {add.isError && <p role="alert">Could not save project.</p>}
+                </section>
+            )}
             <form method="get">
                 <label>
                     Search projects
@@ -44,6 +60,7 @@ function Collection({ id }: { id: string }) {
                         <a href={'/projects/' + p.id}>{p.name}</a>
                     </h2>
                     <p>{p.description}</p>
+                    <Assignment resource="projects" record={p} />
                 </article>
             ))}
         </>

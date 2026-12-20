@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react';
-import { useForm, useStore } from '@tanstack/react-form';
 import { z } from 'zod';
 import { Button } from '@/components/Button/Button';
 import { TextField } from '@/components/Field/TextField';
@@ -9,41 +8,33 @@ const email = z.email('Enter a valid email address.');
 export function EmailForm() {
     const input = useRef<HTMLInputElement>(null);
     const [success, setSuccess] = useState(false);
-    const form = useForm({
-        defaultValues: { email: '' },
-        onSubmit: () => setSuccess(true),
-        onSubmitInvalid: () => input.current?.focus(),
-    });
-    const attempted = useStore(form.store, (state) => state.submissionAttempts > 0);
+    const [error, showError] = useState<string>();
     return (
         <form
             className={s.form}
             noValidate
             onSubmit={(e) => {
                 e.preventDefault();
-                void form.handleSubmit();
+                const valid = email.safeParse(input.current?.value).success;
+                setSuccess(valid);
+                showError(valid ? undefined : 'Enter a valid email address.');
+                if (!valid) input.current?.focus();
             }}
         >
-            <form.Field name="email" validators={{ onChange: email, onSubmit: email }}>
-                {(field) => (
-                    <TextField
-                        ref={input}
-                        label="Email"
-                        description="Checked locally. Nothing is sent."
-                        name={field.name}
-                        type="email"
-                        autoComplete="email"
-                        required
-                        value={field.state.value}
-                        onBlur={field.handleBlur}
-                        onChange={(event) => {
-                            setSuccess(false);
-                            field.handleChange(event.target.value);
-                        }}
-                        error={attempted ? field.state.meta.errors[0]?.message : undefined}
-                    />
-                )}
-            </form.Field>
+            <TextField
+                ref={input}
+                label="Email"
+                description="Checked locally. Nothing is sent."
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                error={error}
+                onChange={(e) => {
+                    setSuccess(false);
+                    if (error && email.safeParse(e.target.value).success) showError(undefined);
+                }}
+            />
             <Button size="medium" type="submit">
                 Check email
             </Button>

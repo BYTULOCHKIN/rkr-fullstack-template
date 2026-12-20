@@ -1,4 +1,16 @@
-import { integer, uuid, pgTable, text, boolean, timestamp, index, uniqueIndex } from 'drizzle-orm/pg-core';
+import {
+    primaryKey,
+    foreignKey,
+    jsonb,
+    integer,
+    uuid,
+    pgTable,
+    text,
+    boolean,
+    timestamp,
+    index,
+    uniqueIndex,
+} from 'drizzle-orm/pg-core';
 const dates = () => ({
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true })
@@ -81,14 +93,113 @@ export const verification = pgTable(
     (t) => [index('verification_identifier').on(t.identifier)],
 );
 
+export const organizations = pgTable('organizations', {
+    id: uuid('id').primaryKey().defaultRandom(),
+    name: text('name').notNull(),
+    policy: jsonb('policy').notNull().default({}),
+    ...dates(),
+});
+const organizationId = () =>
+    uuid('organization_id')
+        .notNull()
+        .references(() => organizations.id, { onDelete: 'cascade' });
+export const memberships = pgTable(
+    'memberships',
+    {
+        organizationId: organizationId(),
+        metadata: jsonb('metadata').notNull().default([]),
+        userId: text('user_id')
+            .notNull()
+            .references(() => user.id, { onDelete: 'restrict' }),
+        role: text('role', { enum: ['admin', 'member'] })
+            .notNull()
+            .references(() => roles.name),
+        ...dates(),
+    },
+    (t) => [primaryKey({ columns: [t.organizationId, t.userId] }), index('membership_user').on(t.userId)],
+);
+const recordOwner = () => ({
+    organizationId: organizationId(),
+    userId: text('user_id').notNull(),
+    assigneeId: text('assignee_id'),
+});
+
 export const projects = pgTable(
     'projects',
     {
         id: uuid('id').primaryKey().defaultRandom(),
-        userId: owner(),
+        ...recordOwner(),
         name: text('name').notNull(),
         description: text('description').notNull().default(''),
         ...dates(),
     },
-    (t) => [index('projects_owner_updated').on(t.userId, t.updatedAt, t.id)],
+    (t) => [
+        index('projects_owner_updated').on(t.organizationId, t.userId, t.updatedAt, t.id),
+        index('projects_assigned').on(t.organizationId, t.assigneeId),
+        foreignKey({
+            columns: [t.organizationId, t.userId],
+            foreignColumns: [memberships.organizationId, memberships.userId],
+        }),
+        foreignKey({
+            columns: [t.organizationId, t.assigneeId],
+            foreignColumns: [memberships.organizationId, memberships.userId],
+        }),
+    ],
+);
+
+export const clients = pgTable(
+    'clients',
+    {
+        id: uuid('id').primaryKey().defaultRandom(),
+        ...recordOwner(),
+        name: text('name').notNull(),
+        company: text('company').notNull().default(''),
+        email: text('email').notNull().default(''),
+        phone: text('phone').notNull().default(''),
+        ...dates(),
+    },
+    (t) => [
+        index('clients_owner_updated').on(t.organizationId, t.userId, t.updatedAt, t.id),
+        index('clients_assigned').on(t.organizationId, t.assigneeId),
+        foreignKey({
+            columns: [t.organizationId, t.userId],
+            foreignColumns: [memberships.organizationId, memberships.userId],
+        }),
+        foreignKey({
+            columns: [t.organizationId, t.assigneeId],
+            foreignColumns: [memberships.organizationId, memberships.userId],
+        }),
+    ],
+);
+
+export const events = pgTable(
+    'organization_events',
+    {
+        id: uuid('id').primaryKey().defaultRandom(),
+        organizationId: organizationId(),
+        actor: text('actor').notNull(),
+        action: text('action').notNull(),
+        target: text('target').notNull(),
+        changes: text('changes').notNull().default(''),
+        createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    },
+    (t) => [index('events_by_space').on(t.organizationId, t.createdAt, t.id)],
+);
+export const invitations = pgTable(
+    'invitations',
+    {
+        id: uuid('id').primaryKey().defaultRandom(),
+        organizationId: organizationId(),
+        email: text('email').notNull(),
+        role: text('role', { enum: ['admin', 'member'] })
+            .notNull()
+            .references(() => roles.name),
+        digest: text('digest').unique().notNull(),
+        state: text('state', { enum: ['pending', 'revoked', 'accepted'] })
+            .default('pending')
+            .notNull(),
+        expiresAt: expiry(),
+        ...dates(),
+    },
+    (t) => [uniqueIndex('invite_recipient').on(t.organizationId, t.email)],
 );

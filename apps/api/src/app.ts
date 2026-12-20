@@ -1,8 +1,14 @@
+import { Invitations, Join } from './invitations.js';
+import { Assignments } from './assignments.js';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import { Body, Delete, ConflictException, ForbiddenException } from '@nestjs/common';
 import { schema } from '@rkr/database';
 import { eq, sql } from 'drizzle-orm';
+import { Team } from './team.js';
+import { Clients } from './clients.js';
+import { Organizations, lockUser } from './space.js';
+import { Dashboard } from './dashboard.js';
 import { Projects } from './projects.js';
 import { Admin } from './admin.js';
 import { fromNodeHeaders } from 'better-auth/node';
@@ -56,6 +62,18 @@ class Profile {
                 .from(schema.user)
                 .where(eq(schema.user.role, 'admin'));
             if (admins.length === 1 && admins[0].id === actor.user.id) throw new ConflictException();
+            await lockUser(tx, actor.user.id);
+            const owned = await tx.execute<{ id: string }>(
+                sql`select o.id from organizations o join memberships m on o.id=m.organization_id where m.user_id=${actor.user.id} order by o.id for update of o`,
+            );
+            for (const { id } of owned.rows) {
+                const members = await tx
+                    .select({ id: schema.memberships.userId })
+                    .from(schema.memberships)
+                    .where(eq(schema.memberships.organizationId, id));
+                if (members.length !== 1) throw new ConflictException();
+                await tx.delete(schema.organizations).where(eq(schema.organizations.id, id));
+            }
             await tx.delete(schema.user).where(eq(schema.user.id, actor.user.id));
         });
         return { deleted: true };
@@ -69,7 +87,19 @@ class Profile {
 }
 @Module({
     imports: [ThrottlerModule.forRoot([{ ttl: 60000, limit: 120 }])],
-    controllers: [Health, Profile, Admin, Projects],
+    controllers: [
+        Health,
+        Profile,
+        Organizations,
+        Team,
+        Invitations,
+        Join,
+        Assignments,
+        Admin,
+        Clients,
+        Projects,
+        Dashboard,
+    ],
     providers: [Database, { provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 class AppModule {}
@@ -79,7 +109,9 @@ export async function createApp(send?: Deliver) {
     configureHttp(app);
     z.enum(['true', 'false']).optional().parse(process.env.ADMIN_REQUIRE_2FA);
     const client = app.get(Database).client;
-    const auth = client ? identity(client, send ?? createMailer(process.env)) : undefined;
+    const store = app.get(Database);
+    if (client) store.send = send ?? createMailer(process.env);
+    const auth = client ? identity(client, store.send!) : undefined;
     app.useGlobalGuards(new Access(auth));
     if (auth) {
         app.use('/api/auth/change-email', async (req: Request, res: Response, next: NextFunction) => {

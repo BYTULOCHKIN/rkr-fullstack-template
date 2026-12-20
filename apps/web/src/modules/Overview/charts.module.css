@@ -1,0 +1,266 @@
+.charts {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(17.5rem, 1fr);
+    gap: 1rem;
+}
+
+.panel {
+    --first: var(--chart);
+    --second: light-dark(#737373, #909090);
+    --third: light-dark(#c4c4c4, #525252);
+
+    background: var(--surface);
+    padding: clamp(1rem, 1.6vw, 1.5rem);
+    border: 1px solid var(--line);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.heading {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.heading h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+}
+
+.heading p {
+    font-size: 0.8125rem;
+    color: var(--muted);
+    margin-top: 0.25rem;
+}
+
+.plot {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    gap: 1rem 0.75rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+    flex: 1;
+    min-height: 15rem;
+    padding-top: 0.75rem;
+}
+
+.scale,
+.grid,
+.axis {
+    display: flex;
+    justify-content: space-between;
+}
+
+.scale,
+.grid {
+    flex-direction: column;
+}
+
+.scale {
+    text-align: right;
+    line-height: 1;
+    margin-block: -0.375rem;
+}
+
+.axis {
+    grid-column: 2;
+}
+
+.field,
+.column {
+    position: relative;
+}
+
+.grid,
+.bars {
+    position: absolute;
+    inset: 0;
+}
+
+.grid span {
+    border-top: 1px dashed var(--line);
+}
+
+.grid span:first-child,
+.grid span:last-child {
+    border-top-style: solid;
+}
+
+.bars,
+.column {
+    display: flex;
+}
+
+.column {
+    flex: 1;
+    align-items: end;
+    justify-content: center;
+}
+
+.bar {
+    width: 69%;
+    max-width: 3.25rem;
+    background: var(--chart);
+    box-shadow: inset 0 0 0 1px var(--chart-edge, transparent);
+}
+
+.column:hover {
+    background: color-mix(in srgb, var(--muted) 10%, transparent);
+}
+
+.tooltip,
+.blank {
+    position: absolute;
+    text-align: center;
+    background: var(--surface);
+    padding: 0.4rem 0.625rem;
+    color: var(--ink);
+}
+
+.tooltip {
+    top: -0.625rem;
+    z-index: 1;
+    white-space: nowrap;
+    border: 1px solid var(--control);
+    pointer-events: none;
+}
+
+.blank {
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    width: max-content;
+    max-width: 100%;
+    color: var(--muted);
+    pointer-events: none;
+}
+
+.panel:has(.table) + .panel {
+    align-self: start;
+}
+
+.table {
+    font-size: 0.8125rem;
+}
+
+.table table {
+    width: 100%;
+    text-align: left;
+}
+
+.table th,
+.table td {
+    padding: 0.625rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.table thead {
+    background: var(--subtle);
+}
+
+.table tbody th {
+    font-weight: 400;
+}
+
+.table td,
+.table th + th {
+    text-align: right;
+}
+
+.donut {
+    position: relative;
+    margin: auto;
+    width: 10.5rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+}
+
+.donut p {
+    position: absolute;
+    inset: 15%;
+    background: var(--surface);
+    border-radius: 50%;
+    display: grid;
+    place-content: center;
+    text-align: center;
+}
+
+.donut strong {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.06em;
+}
+
+.donut circle:not([stroke]) {
+    stroke: var(--segment);
+}
+
+.donut circle:nth-child(1),
+.legend div:nth-child(1) {
+    --segment: var(--first);
+}
+
+.donut circle:nth-child(2),
+.legend div:nth-child(2) {
+    --segment: var(--second);
+}
+
+.donut circle:nth-child(3),
+.legend div:nth-child(3) {
+    --segment: var(--third);
+}
+
+.legend {
+    display: grid;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+}
+
+.legend div,
+.legend dt {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+.legend div {
+    justify-content: space-between;
+}
+
+.legend dt::before {
+    content: "";
+    width: 0.625rem;
+    height: 0.625rem;
+    background: var(--segment);
+}
+
+.legend dd {
+    font-weight: 600;
+}
+
+@media (max-width: 66rem) {
+    .charts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 34rem) {
+    .axis span:nth-child(even) {
+        display: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .bar {
+        background: CanvasText;
+    }
+
+    .donut circle {
+        stroke: CanvasText;
+    }
+}

@@ -14,13 +14,16 @@ import { Route as rootRouteImport } from './routes/__root'
 
 const IndexLazyRouteImport = createFileRoute('/')()
 const R403LazyRouteImport = createFileRoute('/403')()
+const ClientsLazyRouteImport = createFileRoute('/clients')()
 const DashboardLazyRouteImport = createFileRoute('/dashboard')()
 const ExamplesLazyRouteImport = createFileRoute('/examples')()
 const ForgotPasswordLazyRouteImport = createFileRoute('/forgot-password')()
+const JoinLazyRouteImport = createFileRoute('/join')()
 const ProjectsLazyRouteImport = createFileRoute('/projects')()
 const ResetPasswordLazyRouteImport = createFileRoute('/reset-password')()
 const SignInLazyRouteImport = createFileRoute('/sign-in')()
 const SignUpLazyRouteImport = createFileRoute('/sign-up')()
+const TeamLazyRouteImport = createFileRoute('/team')()
 const VerifyEmailLazyRouteImport = createFileRoute('/verify-email')()
 const AdminUsersLazyRouteImport = createFileRoute('/admin/users')()
 const ProjectsProjectIdLazyRouteImport = createFileRoute(
@@ -45,6 +48,11 @@ const R403LazyRoute = R403LazyRouteImport.update({
   path: '/403',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/403.lazy').then((d) => d.Route))
+const ClientsLazyRoute = ClientsLazyRouteImport.update({
+  id: '/clients',
+  path: '/clients',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() => import('./routes/clients.lazy').then((d) => d.Route))
 const DashboardLazyRoute = DashboardLazyRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -62,6 +70,11 @@ const ForgotPasswordLazyRoute = ForgotPasswordLazyRouteImport.update({
 } as any).lazy(() =>
   import('./routes/forgot-password.lazy').then((d) => d.Route),
 )
+const JoinLazyRoute = JoinLazyRouteImport.update({
+  id: '/join',
+  path: '/join',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() => import('./routes/join.lazy').then((d) => d.Route))
 const ProjectsLazyRoute = ProjectsLazyRouteImport.update({
   id: '/projects',
   path: '/projects',
@@ -84,6 +97,11 @@ const SignUpLazyRoute = SignUpLazyRouteImport.update({
   path: '/sign-up',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/sign-up.lazy').then((d) => d.Route))
+const TeamLazyRoute = TeamLazyRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() => import('./routes/team.lazy').then((d) => d.Route))
 const VerifyEmailLazyRoute = VerifyEmailLazyRouteImport.update({
   id: '/verify-email',
   path: '/verify-email',
@@ -147,13 +165,16 @@ const SettingsSessionsLazyRoute = SettingsSessionsLazyRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexLazyRoute
   '/403': typeof R403LazyRoute
+  '/clients': typeof ClientsLazyRoute
   '/dashboard': typeof DashboardLazyRoute
   '/examples': typeof ExamplesLazyRoute
   '/forgot-password': typeof ForgotPasswordLazyRoute
+  '/join': typeof JoinLazyRoute
   '/projects': typeof ProjectsLazyRoute
   '/reset-password': typeof ResetPasswordLazyRoute
   '/sign-in': typeof SignInLazyRoute
   '/sign-up': typeof SignUpLazyRoute
+  '/team': typeof TeamLazyRoute
   '/verify-email': typeof VerifyEmailLazyRoute
   '/admin/users': typeof AdminUsersLazyRoute
   '/projects/$projectId': typeof ProjectsProjectIdLazyRoute
@@ -167,13 +188,16 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexLazyRoute
   '/403': typeof R403LazyRoute
+  '/clients': typeof ClientsLazyRoute
   '/dashboard': typeof DashboardLazyRoute
   '/examples': typeof ExamplesLazyRoute
   '/forgot-password': typeof ForgotPasswordLazyRoute
+  '/join': typeof JoinLazyRoute
   '/projects': typeof ProjectsLazyRoute
   '/reset-password': typeof ResetPasswordLazyRoute
   '/sign-in': typeof SignInLazyRoute
   '/sign-up': typeof SignUpLazyRoute
+  '/team': typeof TeamLazyRoute
   '/verify-email': typeof VerifyEmailLazyRoute
   '/admin/users': typeof AdminUsersLazyRoute
   '/projects/$projectId': typeof ProjectsProjectIdLazyRoute
@@ -188,13 +212,16 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexLazyRoute
   '/403': typeof R403LazyRoute
+  '/clients': typeof ClientsLazyRoute
   '/dashboard': typeof DashboardLazyRoute
   '/examples': typeof ExamplesLazyRoute
   '/forgot-password': typeof ForgotPasswordLazyRoute
+  '/join': typeof JoinLazyRoute
   '/projects': typeof ProjectsLazyRoute
   '/reset-password': typeof ResetPasswordLazyRoute
   '/sign-in': typeof SignInLazyRoute
   '/sign-up': typeof SignUpLazyRoute
+  '/team': typeof TeamLazyRoute
   '/verify-email': typeof VerifyEmailLazyRoute
   '/admin/users': typeof AdminUsersLazyRoute
   '/projects_/$projectId': typeof ProjectsProjectIdLazyRoute
@@ -210,13 +237,16 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/403'
+    | '/clients'
     | '/dashboard'
     | '/examples'
     | '/forgot-password'
+    | '/join'
     | '/projects'
     | '/reset-password'
     | '/sign-in'
     | '/sign-up'
+    | '/team'
     | '/verify-email'
     | '/admin/users'
     | '/projects/$projectId'
@@ -230,13 +260,16 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/403'
+    | '/clients'
     | '/dashboard'
     | '/examples'
     | '/forgot-password'
+    | '/join'
     | '/projects'
     | '/reset-password'
     | '/sign-in'
     | '/sign-up'
+    | '/team'
     | '/verify-email'
     | '/admin/users'
     | '/projects/$projectId'
@@ -250,13 +283,16 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/403'
+    | '/clients'
     | '/dashboard'
     | '/examples'
     | '/forgot-password'
+    | '/join'
     | '/projects'
     | '/reset-password'
     | '/sign-in'
     | '/sign-up'
+    | '/team'
     | '/verify-email'
     | '/admin/users'
     | '/projects_/$projectId'
@@ -271,13 +307,16 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexLazyRoute: typeof IndexLazyRoute
   R403LazyRoute: typeof R403LazyRoute
+  ClientsLazyRoute: typeof ClientsLazyRoute
   DashboardLazyRoute: typeof DashboardLazyRoute
   ExamplesLazyRoute: typeof ExamplesLazyRoute
   ForgotPasswordLazyRoute: typeof ForgotPasswordLazyRoute
+  JoinLazyRoute: typeof JoinLazyRoute
   ProjectsLazyRoute: typeof ProjectsLazyRoute
   ResetPasswordLazyRoute: typeof ResetPasswordLazyRoute
   SignInLazyRoute: typeof SignInLazyRoute
   SignUpLazyRoute: typeof SignUpLazyRoute
+  TeamLazyRoute: typeof TeamLazyRoute
   VerifyEmailLazyRoute: typeof VerifyEmailLazyRoute
   AdminUsersLazyRoute: typeof AdminUsersLazyRoute
   ProjectsProjectIdLazyRoute: typeof ProjectsProjectIdLazyRoute
@@ -305,6 +344,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof R403LazyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/clients': {
+      id: '/clients'
+      path: '/clients'
+      fullPath: '/clients'
+      preLoaderRoute: typeof ClientsLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard': {
       id: '/dashboard'
       path: '/dashboard'
@@ -324,6 +370,13 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password'
       fullPath: '/forgot-password'
       preLoaderRoute: typeof ForgotPasswordLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/join': {
+      id: '/join'
+      path: '/join'
+      fullPath: '/join'
+      preLoaderRoute: typeof JoinLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projects': {
@@ -352,6 +405,13 @@ declare module '@tanstack/react-router' {
       path: '/sign-up'
       fullPath: '/sign-up'
       preLoaderRoute: typeof SignUpLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/team': {
+      id: '/team'
+      path: '/team'
+      fullPath: '/team'
+      preLoaderRoute: typeof TeamLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/verify-email': {
@@ -423,13 +483,16 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexLazyRoute: IndexLazyRoute,
   R403LazyRoute: R403LazyRoute,
+  ClientsLazyRoute: ClientsLazyRoute,
   DashboardLazyRoute: DashboardLazyRoute,
   ExamplesLazyRoute: ExamplesLazyRoute,
   ForgotPasswordLazyRoute: ForgotPasswordLazyRoute,
+  JoinLazyRoute: JoinLazyRoute,
   ProjectsLazyRoute: ProjectsLazyRoute,
   ResetPasswordLazyRoute: ResetPasswordLazyRoute,
   SignInLazyRoute: SignInLazyRoute,
   SignUpLazyRoute: SignUpLazyRoute,
+  TeamLazyRoute: TeamLazyRoute,
   VerifyEmailLazyRoute: VerifyEmailLazyRoute,
   AdminUsersLazyRoute: AdminUsersLazyRoute,
   ProjectsProjectIdLazyRoute: ProjectsProjectIdLazyRoute,

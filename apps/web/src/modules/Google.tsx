@@ -2,7 +2,7 @@ import { toast } from 'sonner';
 import { auth, useProviders } from '@/services/identity';
 import { Button } from '@/components/Button/Button';
 
-export function Google() {
+export function Google({ next = '/dashboard' }: { next?: string }) {
     const providers = useProviders();
     if (!providers.data?.google) return null;
     return (
@@ -12,7 +12,7 @@ export function Google() {
                 try {
                     const r = await auth.signIn.social({
                         provider: 'google',
-                        callbackURL: '/dashboard',
+                        callbackURL: next,
                         errorCallbackURL: '/sign-in?error=oauth',
                     });
                     if (r.error) throw Error();

@@ -6,9 +6,8 @@
 }
 
 .wrap header,
-.wrap nav,
-.wrap form,
-.wrap main {
+.content form,
+.content {
     display: flex;
     gap: 1rem;
 }
@@ -26,40 +25,34 @@
     text-decoration: none;
 }
 
-.wrap main,
-.wrap form,
-.wrap nav {
+.content,
+.content form {
     flex-direction: column;
     align-items: stretch;
 }
 
-.wrap main {
-    max-width: 35rem;
+.content {
+    width: 100%;
+    max-width: 49rem;
+    scroll-margin-top: 5rem;
     margin: auto;
-    padding: clamp(1rem, 4vw, 2.5rem);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--surface);
+    padding: clamp(1rem, 3vw, 2.5rem);
+    min-width: 0;
     overflow-wrap: anywhere;
 }
 
-.wrap h1 {
+.content[data-dashboard="true"],
+.content[data-clients="true"] {
+    max-width: 96rem;
+}
+
+.content h1 {
     font-size: clamp(1.75rem, 4vw, 2.5rem);
     line-height: 1.15;
     letter-spacing: -0.04em;
 }
 
-.wrap nav {
-    padding: 1rem;
-    background: var(--subtle);
-    border-radius: var(--radius);
-}
-
-.wrap nav a {
-    padding: 0.5rem;
-}
-
-.wrap main :is(input, textarea, select) {
+.content :is(input, textarea, select) {
     border: 1px solid var(--control);
     border-radius: var(--radius);
     padding: 0.7rem;
@@ -69,24 +62,24 @@
     max-width: 100%;
 }
 
-.wrap input[name="factorPassword"],
-.wrap input[name="password"],
-.wrap input[name="newPassword"] {
+.content input[name="factorPassword"],
+.content input[name="password"],
+.content input[name="newPassword"] {
     width: 100%;
     padding-right: 3rem;
 }
 
-.wrap label {
+.content label {
     display: grid;
     gap: 0.375rem;
     font-weight: 500;
 }
 
-.wrap [role="alert"] {
+.content [role="alert"] {
     color: var(--error);
 }
 
-.wrap article {
+.content article {
     display: grid;
     gap: 0.75rem;
     padding: 1rem;
@@ -94,26 +87,6 @@
     border-radius: var(--radius);
 }
 
-.layout {
-    display: grid;
-    gap: 1.5rem;
-    grid-template-columns: 14rem minmax(0, 1fr);
-    align-items: start;
-}
-
-.layout main {
-    margin: 0;
-    max-width: none;
-}
-
-@media (max-width: 48rem) {
-    .layout {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .wrap nav {
-        flex-flow: row wrap;
-        align-items: center;
-        gap: 0.5rem;
-    }
+.content section[id] {
+    scroll-margin-top: 5rem;
 }

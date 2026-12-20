@@ -1,6 +1,4 @@
-import type { StandardSchemaV1Issue } from '@tanstack/react-form';
-
-export const focusFirstError = (selector: string, errorMap?: Record<string, StandardSchemaV1Issue[]>) => {
+export const focusFirstError = (selector: string, errorMap?: Record<string, unknown[]>) => {
     if (!errorMap) {
         return;
     }

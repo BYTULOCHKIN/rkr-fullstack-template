@@ -15,9 +15,7 @@
     color: var(--action-text);
     border: 1px solid transparent;
     border-radius: var(--radius);
-    transition:
-        filter 0.15s ease,
-        background-color 0.15s ease;
+    transition: filter 0.15s ease;
 }
 
 .wrap[data-button-size="medium"] {
@@ -41,7 +39,7 @@
 }
 
 .wrap:is([data-button-variant="ghost"], [data-button-variant="icon"], [data-button-variant="link"]) {
-    color: var(--accent);
+    color: var(--accent-ink);
     background: transparent;
 }
 

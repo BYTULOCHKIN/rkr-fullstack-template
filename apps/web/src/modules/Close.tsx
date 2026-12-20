@@ -15,8 +15,10 @@ export function Close() {
             {({ user }) => (
                 <>
                     <p>
-                        This permanently removes {user.email}, all sessions and all your projects. Sign in again if your
-                        session is older than 15 minutes. A sole administrator must appoint another administrator first.
+                        This permanently removes {user.email}, sessions, and all personal workspaces including clients
+                        and projects. Accounts in shared organizations cannot be deleted. Sign in again if your session
+                        is older than 15 minutes. A sole platform administrator must appoint another administrator
+                        first.
                     </p>
                     <form
                         onSubmit={async (e) => {
@@ -47,7 +49,10 @@ export function Close() {
                             <input name="confirm" pattern="DELETE" required autoComplete="off" />
                         </label>
                         {error && (
-                            <p role="alert">Account could not be deleted. Check your session and admin access.</p>
+                            <p role="alert">
+                                Account could not be deleted. Check your session, shared organizations and platform
+                                admin access.
+                            </p>
                         )}
                         <Button type="submit" loading={busy}>
                             Permanently delete account

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { auth } from '@/services/identity';
+import { joining } from '@/services/invite';
 import s from './access.module.css';
 import { AccountForm, check } from './AccountForm';
 import { Challenge } from './Challenge';
@@ -7,9 +8,9 @@ import { Google } from './Google';
 
 export function Signin() {
     const params = new URLSearchParams(location.search);
-    const dest = params.get('next') || '/dashboard';
+    const dest = params.get('next') || (joining() ? '/join' : '/dashboard');
     const next =
-        /^\/(dashboard|projects|settings|admin)(\/|$|\?)/.test(dest) &&
+        /^\/(dashboard|join|team|clients|projects|settings|admin)(\/|$|\?)/.test(dest) &&
         new URL(dest, location.origin).origin === location.origin
             ? dest
             : '/dashboard';
@@ -45,9 +46,10 @@ export function Signin() {
             }}
         >
             {params.has('error') && <p role="alert">This link is no longer valid. Please try again.</p>}
-            <Google />
+            <Google next={next} />
             <p className={s.footer}>
-                Don't have an account? <a href="/sign-up">Create account</a>
+                Don't have an account?{' '}
+                <a href={next === '/join' ? '/sign-up?next=/join' : '/sign-up'}>Create account</a>
             </p>
         </AccountForm>
     );

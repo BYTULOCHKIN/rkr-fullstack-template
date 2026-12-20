@@ -13,13 +13,13 @@ it('completes a Google callback using an isolated provider fixture', async () =>
         await app.init();
         const a = request.agent(app.getHttpServer());
         await a.get('/api/v1/providers').expect(200, { google: true, adminRequires2FA: false });
-        const start = async () => {
+        const start = async (callbackURL = '/dashboard') => {
             const r = await a
                 .post('/api/auth/sign-in/social')
                 .set('Origin', 'http://localhost:9777')
                 .send({
                     provider: 'google',
-                    callbackURL: '/dashboard',
+                    callbackURL,
                     errorCallbackURL: '/sign-in',
                     disableRedirect: true,
                 })
@@ -30,7 +30,7 @@ it('completes a Google callback using an isolated provider fixture', async () =>
         };
         const declined = await start();
         await a.get('/api/auth/callback/google').query({ state: declined, error: 'access_denied' }).expect(302);
-        const state = await start();
+        const state = await start('/join');
         const encoded = Buffer.from(
             JSON.stringify({ sub: 'fixture', name: 'Local', email: 'oauth@example.test', email_verified: true }),
         ).toString('base64url');
@@ -44,7 +44,8 @@ it('completes a Google callback using an isolated provider fixture', async () =>
                 id_token: 'e30.' + encoded + '.test',
             });
         });
-        await a.get('/api/auth/callback/google').query({ state, code: 'fixture' }).expect(302);
+        const callback = await a.get('/api/auth/callback/google').query({ state, code: 'fixture' }).expect(302);
+        expect(new URL(callback.headers.location, 'http://localhost:9777').pathname).toBe('/join');
         await a.get('/api/v1/me').expect(200);
         const post = (path: string, body: object = {}) =>
             a
@@ -55,7 +56,7 @@ it('completes a Google callback using an isolated provider fixture', async () =>
         const otp = createOTP(base32.decode(new URL(setup.body.totpURI).searchParams.get('secret')!));
         await post('two-factor/verify-totp', { code: await otp.totp() }).expect(200);
         await post('sign-out').expect(200);
-        const nextState = await start();
+        const nextState = await start('/join');
         const login = await a
             .get('/api/auth/callback/google')
             .query({ state: nextState, code: 'fixture2' })

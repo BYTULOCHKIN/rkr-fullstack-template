@@ -48,3 +48,40 @@ test('art rests until hover and respects reduced motion', async ({ page, browser
     await page.keyboard.press('Control+Shift+d');
     await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
 });
+
+test('an invitation survives a Google sign-in and authenticator challenge', async ({ page }) => {
+    const token = 'ab'.repeat(32);
+    let signedIn = false;
+    const user = { id: 'invited', email: 'invited@example.test', name: 'Invited', emailVerified: true };
+    await page.route('**/api/auth/get-session**', (route) =>
+        route.fulfill({
+            contentType: 'application/json',
+            body: JSON.stringify(signedIn ? { user, session: { id: 'session' } } : null),
+        })
+    );
+    await page.route('**/api/v1/providers', (route) =>
+        route.fulfill({ json: { google: true, adminRequires2FA: false } })
+    );
+    await page.route('**/api/auth/sign-in/social', (route) => route.fulfill({ json: { redirect: false } }));
+    await page.route('**/api/auth/two-factor/verify-totp', (route) => {
+        signedIn = true;
+        return route.fulfill({ json: { user, token: 'fixture' } });
+    });
+    await page.route('**/api/v1/join/preview', (route) =>
+        route.fulfill({ json: { id: 'd661313a-12fa-4364-8c15-715da3bc5ae3', role: 'member', name: 'North studio' } })
+    );
+    await page.goto('/join#' + token);
+    await page.getByRole('link', { name: 'Sign in' }).click();
+    const social = page.waitForRequest('**/api/auth/sign-in/social');
+    await page.getByRole('button', { name: 'Continue with Google' }).click();
+    const body = (await social).postDataJSON();
+    expect(body).toMatchObject({ provider: 'google', callbackURL: '/join' });
+    expect(JSON.stringify(body)).not.toContain(token);
+    await page.goto('/sign-in?twoFactor=1');
+    await page.getByLabel('Authenticator code').fill('123456');
+    const review = page.waitForRequest('**/api/v1/join/preview');
+    await page.getByRole('button', { name: 'Verify and sign in' }).click();
+    await expect(page.getByRole('button', { name: 'Join organization' })).toBeVisible();
+    expect((await review).postDataJSON()).toEqual({ token });
+    await expect(page).toHaveURL(/\/join$/);
+});

@@ -1,10 +1,12 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { dashboardKey } from '@/services/dashboard';
 import { auth } from '@/services/identity';
 import { Button } from '@/components/Button/Button';
 import { check } from './AccountForm';
 import { Private } from './Private';
 
-function Sessions({ current }: { current: string }) {
+function Sessions({ current, userId }: { current: string; userId: string }) {
+    const cache = useQueryClient();
     const list = useQuery({
         queryKey: ['sessions', current],
         queryFn: async () => {
@@ -18,7 +20,10 @@ function Sessions({ current }: { current: string }) {
         mutationFn: async (token: string | null) => {
             check(token ? await auth.revokeSession({ token }) : await auth.revokeOtherSessions());
         },
-        onSuccess: () => list.refetch(),
+        onSuccess: () => {
+            void cache.invalidateQueries({ queryKey: dashboardKey(userId) });
+            return list.refetch();
+        },
     });
     return (
         <>
@@ -43,5 +48,7 @@ function Sessions({ current }: { current: string }) {
     );
 }
 export function Devices() {
-    return <Private title="Sessions">{({ session }) => <Sessions current={session.id} />}</Private>;
+    return (
+        <Private title="Sessions">{({ session, user }) => <Sessions current={session.id} userId={user.id} />}</Private>
+    );
 }

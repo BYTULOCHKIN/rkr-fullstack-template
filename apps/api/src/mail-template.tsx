@@ -1,6 +1,11 @@
 import { render } from '@react-email/render';
 
 const templates = {
+    'Organization invitation': {
+        description: 'You have been invited to join',
+        action: 'Review invitation',
+        notice: 'This link expires in seven days. If you did not expect this invitation, ignore this message.',
+    },
     'Verify your email': {
         description: 'Confirm this email address to finish setting up your account and sign in.',
         action: 'Verify email',
@@ -41,8 +46,9 @@ const templates = {
 
 export type Subject = keyof typeof templates;
 
-export async function renderMail(brand: string, subject: Subject, url?: string) {
-    const { description, action, notice } = templates[subject];
+export async function renderMail(brand: string, subject: Subject, url?: string, team?: string) {
+    const { description: copy, action, notice } = templates[subject];
+    const description = team ? copy + ' ' + team + '.' : copy;
     if (action && (!url || !['https:', 'http:'].includes(new URL(url).protocol)))
         throw Error('Missing or invalid email link');
     const text = [brand, subject, description, action && action + ': ' + url, notice].filter(Boolean).join('\n\n');

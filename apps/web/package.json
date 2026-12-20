@@ -31,27 +31,27 @@
     },
     "dependencies": {
         "@base-ui/react": "^1.2.0",
+        "@fontsource-variable/geist-mono": "^5",
         "@react-hookz/web": "^25.2.0",
-        "@tanstack/react-form": "^1.27.7",
+        "@rkr/contracts": "*",
         "@tanstack/react-hotkeys": "^0.4.0",
         "@tanstack/react-query": "^5.90.16",
         "@tanstack/react-router": "^1.147.3",
+        "better-auth": "1.7.31",
         "clsx": "^2.1.1",
         "ky": "^2.3.0",
         "motion": "^12.38.0",
+        "qrcode.react": "^4.2.0",
         "react": "^19.2.3",
         "react-dom": "^19.2.3",
         "sonner": "^2.0.7",
-        "zod": "^4.6.7",
-        "@rkr/contracts": "*",
-        "better-auth": "1.7.31",
-        "@fontsource-variable/geist-mono": "^5",
-        "qrcode.react": "^4.2.0"
+        "zod": "^4.6.7"
     },
     "devDependencies": {
         "@axe-core/playwright": "^4.14.1",
         "@babel/core": "^7.29.21",
         "@babel/runtime": "^7.29.20",
+        "@better-auth/utils": "^0.5.3",
         "@csstools/postcss-global-data": "^4.0.0",
         "@eslint/js": "^10.0.1",
         "@ianvs/prettier-plugin-sort-imports": "^4.7.0",
@@ -91,7 +91,6 @@
         "typescript": "^6.0.3",
         "typescript-eslint": "^8.76.0",
         "vite": "^8.4.4",
-        "vitest": "^5.1.2",
-        "@better-auth/utils": "^0.5.3"
+        "vitest": "^5.1.2"
     }
 }

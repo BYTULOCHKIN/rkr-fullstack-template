@@ -10,6 +10,10 @@
             try {
                 const theme = localStorage.getItem("rkr-theme");
                 if (theme === "dark" || theme === "light") document.documentElement.dataset.theme = theme;
+                const palette = localStorage.getItem("rkr-palette");
+                if (["orange", "blue", "emerald", "violet", "rose"].includes(palette)) {
+                    document.documentElement.dataset.palette = palette;
+                }
             } catch {
                 /* System default */
             }

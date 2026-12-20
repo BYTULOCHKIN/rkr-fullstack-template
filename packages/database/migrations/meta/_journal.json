@@ -36,6 +36,27 @@
       "when": 1797762873047,
       "tag": "0004_two_factor",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797784163861,
+      "tag": "0005_clients",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797790573747,
+      "tag": "0006_organizations",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797790870243,
+      "tag": "0007_team",
+      "breakpoints": true
     }
   ]
 }

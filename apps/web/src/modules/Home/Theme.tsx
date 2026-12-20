@@ -1,17 +1,12 @@
 import { useHotkey } from '@tanstack/react-hotkeys';
+import { setMode } from '@/lib/appearance';
 import { IconButton } from '@/components/Button/Button';
 
 function toggle(origin?: { clientX: number; clientY: number }) {
     const root = document.documentElement;
     const apply = () => {
         const dark = getComputedStyle(root).colorScheme === 'dark';
-        const mode = dark ? 'light' : 'dark';
-        root.dataset.theme = mode;
-        try {
-            localStorage.setItem('rkr-theme', mode);
-        } catch {
-            /* The change still applies in this tab. */
-        }
+        setMode(dark ? 'light' : 'dark');
     };
     if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
         apply();
