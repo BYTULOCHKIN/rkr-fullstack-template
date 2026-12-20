@@ -29,6 +29,13 @@
       "when": 1797758485193,
       "tag": "0003_faulty_doctor_doom",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797762873047,
+      "tag": "0004_two_factor",
+      "breakpoints": true
     }
   ]
 }

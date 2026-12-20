@@ -1,4 +1,4 @@
-import { uuid, pgTable, text, boolean, timestamp, index, uniqueIndex } from 'drizzle-orm/pg-core';
+import { integer, uuid, pgTable, text, boolean, timestamp, index, uniqueIndex } from 'drizzle-orm/pg-core';
 const dates = () => ({
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true })
@@ -13,6 +13,7 @@ export const user = pgTable('user', {
     email: text('email').unique().notNull(),
     emailVerified: boolean('email_verified').default(false).notNull(),
     image: text('image'),
+    twoFactorEnabled: boolean('two_factor_enabled').default(false).notNull(),
     role: text('role')
         .default('member')
         .notNull()
@@ -23,6 +24,19 @@ const owner = () =>
     text('user_id')
         .notNull()
         .references(() => user.id, { onDelete: 'cascade' });
+export const twoFactor = pgTable(
+    'two_factor',
+    {
+        id: text('id').primaryKey(),
+        userId: owner().unique(),
+        secret: text('secret').notNull(),
+        backupCodes: text('backup_codes').notNull(),
+        verified: boolean('verified').default(false).notNull(),
+        failedVerificationCount: integer('failed_verification_count').default(0).notNull(),
+        lockedUntil: timestamp('locked_until', { withTimezone: true }),
+    },
+    (t) => [index('two_factor_secret').on(t.secret)],
+);
 const expiry = () => timestamp('expires_at', { withTimezone: true }).notNull();
 export const session = pgTable(
     'session',

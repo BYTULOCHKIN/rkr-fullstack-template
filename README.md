@@ -26,6 +26,10 @@ Open [the web app](http://localhost:9777), register and follow the confirmation 
 
 Use the exact origin configured as APP_URL. The browser sends same-origin requests via the Vite proxy. The API binds to loopback port 3000 by default. See [development API docs](http://127.0.0.1:3000/api/docs). Authentication is handled separately at /api/auth. Session identifiers live in HttpOnly cookies. The browser does not need a client secret.
 
+## Two-factor authentication
+
+Open [Security](http://localhost:9777/settings/security) to enroll an authenticator and save ten single-use backup codes. See the [setup and recovery guide](docs/two-factor.md) before requiring enrollment for administrators.
+
 ## Google sign-in
 
 Follow the [Google OAuth setup guide and reusable checklist (Українською)](docs/google-oauth.md) for each product and environment. The local redirect URI is `http://localhost:9777/api/auth/callback/google`.
@@ -42,6 +46,8 @@ Follow the [Google OAuth setup guide and reusable checklist (Українськ�
 | MAIL_FROM, MAIL_BRAND | Server sender address and optional display brand for the Mono templates |
 | SMTP_URL | Server-only SMTP URL in smtp mode |
 | RESEND_API_KEY | Server secret required in resend mode |
+| ADMIN_REQUIRE_2FA | Set true to require enrollment for admins. Defaults to false. |
+| TOTP_ISSUER | Name in the authenticator app. Defaults to MAIL_BRAND or RKR Studio. |
 | GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET | Supply both to enable Google. Register APP_URL followed by /api/auth/callback/google with Google. |
 | PORT, HOST | API port and bind address. If changing the port export PORT to both dev processes. |
 | TRUST_PROXY | Only set to 1 behind a single trusted proxy |

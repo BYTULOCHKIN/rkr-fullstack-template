@@ -61,7 +61,7 @@ class Profile {
         return { deleted: true };
     }
     @Public() @Get('providers') providers() {
-        return { google: !!google() };
+        return { google: !!google(), adminRequires2FA: process.env.ADMIN_REQUIRE_2FA === 'true' };
     }
     @Get('me') me(@Current() member: Member) {
         return { id: member.user.id, name: member.user.name };
@@ -77,6 +77,7 @@ export async function createApp(send?: Deliver) {
     const app = await NestFactory.create(AppModule, { logger: false });
     if (process.env.TRUST_PROXY === '1') app.getHttpAdapter().getInstance().set('trust proxy', 1);
     configureHttp(app);
+    z.enum(['true', 'false']).optional().parse(process.env.ADMIN_REQUIRE_2FA);
     const client = app.get(Database).client;
     const auth = client ? identity(client, send ?? createMailer(process.env)) : undefined;
     app.useGlobalGuards(new Access(auth));

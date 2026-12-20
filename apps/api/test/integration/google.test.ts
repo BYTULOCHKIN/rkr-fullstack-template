@@ -1,3 +1,5 @@
+import { createOTP } from '@better-auth/utils/otp';
+import { base32 } from '@better-auth/utils/base32';
 import { it, expect, vi } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../../src/app.js';
@@ -5,12 +7,12 @@ import { Database } from '../../src/database.js';
 it('completes a Google callback using an isolated provider fixture', async () => {
     vi.stubEnv('GOOGLE_CLIENT_ID', 'local-client');
     vi.stubEnv('GOOGLE_CLIENT_SECRET', 'local-secret');
-    const app = await createApp();
+    const app = await createApp(async () => {});
     try {
         await app.get(Database).client!.migrate();
         await app.init();
         const a = request.agent(app.getHttpServer());
-        await a.get('/api/v1/providers').expect(200, { google: true });
+        await a.get('/api/v1/providers').expect(200, { google: true, adminRequires2FA: false });
         const start = async () => {
             const r = await a
                 .post('/api/auth/sign-in/social')
@@ -43,6 +45,24 @@ it('completes a Google callback using an isolated provider fixture', async () =>
             });
         });
         await a.get('/api/auth/callback/google').query({ state, code: 'fixture' }).expect(302);
+        await a.get('/api/v1/me').expect(200);
+        const post = (path: string, body: object = {}) =>
+            a
+                .post('/api/auth/' + path)
+                .set('Origin', 'http://localhost:9777')
+                .send(body);
+        const setup = await post('two-factor/enable').expect(200);
+        const otp = createOTP(base32.decode(new URL(setup.body.totpURI).searchParams.get('secret')!));
+        await post('two-factor/verify-totp', { code: await otp.totp() }).expect(200);
+        await post('sign-out').expect(200);
+        const nextState = await start();
+        const login = await a
+            .get('/api/auth/callback/google')
+            .query({ state: nextState, code: 'fixture2' })
+            .expect(302);
+        expect(login.headers.location).toContain('/sign-in?twoFactor=1');
+        await a.get('/api/v1/me').expect(401);
+        await post('two-factor/verify-totp', { code: await otp.totp() }).expect(200);
         await a.get('/api/v1/me').expect(200);
     } finally {
         vi.unstubAllGlobals();

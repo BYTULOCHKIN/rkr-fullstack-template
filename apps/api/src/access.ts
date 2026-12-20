@@ -9,6 +9,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import { fromNodeHeaders } from 'better-auth/node';
 import type { Request } from 'express';
+import { requiresFactor } from './two-factor.js';
 import type { Identity } from './auth.js';
 export const Public = () => SetMetadata('public', true);
 export type Member = Identity['$Infer']['Session'];
@@ -29,6 +30,7 @@ export class Access implements CanActivate {
             throw new ForbiddenException();
         const data = await this.auth?.api.getSession({ headers: fromNodeHeaders(req.headers) });
         if (!data?.user.emailVerified) throw new UnauthorizedException();
+        if (requiresFactor(data.user) && !data.user.twoFactorEnabled) throw new ForbiddenException();
         req.member = data;
         return true;
     }

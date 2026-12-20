@@ -69,6 +69,7 @@
     max-width: 100%;
 }
 
+.wrap input[name="factorPassword"],
 .wrap input[name="password"],
 .wrap input[name="newPassword"] {
     width: 100%;

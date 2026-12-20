@@ -5,7 +5,9 @@ it('answers a live request', async () => {
     const app = await createApp();
     try {
         await app.init();
-        await request(app.getHttpServer()).get('/api/v1/providers').expect(200, { google: false });
+        await request(app.getHttpServer())
+            .get('/api/v1/providers')
+            .expect(200, { google: false, adminRequires2FA: false });
         const invalid = await request(app.getHttpServer()).get('/api/health/live?invalid=1').expect(422);
         expect(invalid.body.requestId).toBe(invalid.headers['x-request-id']);
         await request(app.getHttpServer()).get('/api/docs-json').expect(200);

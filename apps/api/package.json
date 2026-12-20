@@ -9,7 +9,7 @@
         "tsc": "tsc --noEmit",
         "lint": "eslint src test --max-warnings 0",
         "test": "vitest run test/unit",
-        "integration": "vitest run test/integration --no-file-parallelism --no-isolate",
+        "integration": "vitest run test/integration --no-file-parallelism",
         "browser": "node test/browser.mjs",
         "smoke": "node ../../scripts/smoke.mjs"
     },
@@ -41,6 +41,7 @@
         "@types/supertest": "^7",
         "@types/pg": "^8",
         "@types/nodemailer": "latest",
-        "@types/react": "^19"
+        "@types/react": "^19",
+        "@better-auth/utils": "^0.5.3"
     }
 }

@@ -17,6 +17,21 @@ const templates = {
         action: 'Approve email change',
         notice: 'If this was not you, do not approve the change. Sign in and review your active sessions.',
     },
+    'Two-factor authentication enabled': {
+        description: 'Your account now uses an authenticator app. Keep your backup codes in a safe place.',
+        action: null,
+        notice: 'If you did not enable this, contact your administrator immediately.',
+    },
+    'Two-factor authentication disabled': {
+        description: 'Your account no longer requires an authenticator code when you sign in.',
+        action: null,
+        notice: 'If this was not you, reset your password and review your active sessions immediately.',
+    },
+    'New backup codes generated': {
+        description: 'Your previous backup codes have been replaced and can no longer be used.',
+        action: null,
+        notice: 'If you did not request new codes, review your account security immediately.',
+    },
     'Your password changed': {
         description: 'Your account password has been updated. Use the new password the next time you sign in.',
         action: null,

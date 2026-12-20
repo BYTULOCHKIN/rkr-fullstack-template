@@ -1,3 +1,4 @@
+import { factorPlugins } from './two-factor.js';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { schema, type connect } from '@rkr/database';
@@ -17,6 +18,7 @@ export function identity(client: ReturnType<typeof connect>, send: Deliver) {
     if (!secret || secret.length < 32) throw Error('Set BETTER_AUTH_SECRET (32+ characters)');
     return betterAuth({
         baseURL,
+        plugins: [...factorPlugins(client, send)],
         socialProviders: { google: google() },
         secret,
         session: { freshAge: 900 },

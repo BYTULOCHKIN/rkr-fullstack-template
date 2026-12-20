@@ -2,22 +2,41 @@ import type { ReactNode } from 'react';
 import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { auth } from '@/services/identity';
+import { auth, useProviders } from '@/services/identity';
 import { Button } from '@/components/Button/Button';
 import { check } from './AccountForm';
 import { Shell } from './Shell';
 
 type Member = typeof auth.$Infer.Session;
-export function Private({ title, children }: { title: string; children: (session: Member) => ReactNode }) {
+export function Private({
+    title,
+    children,
+}: {
+    title: string;
+    children: (session: Member, required: boolean) => ReactNode;
+}) {
     const { data, isPending, error, refetch } = auth.useSession();
     const client = useQueryClient();
+    const admin = !!data && 'role' in data.user && data.user.role === 'admin';
+    const policy = useProviders(admin);
+    const required = admin && policy.data?.adminRequires2FA === true;
+    const enroll = required && !data?.user.twoFactorEnabled && location.pathname !== '/settings/security';
+    useEffect(() => {
+        if (enroll) location.replace('/settings/security');
+    }, [enroll]);
     useEffect(() => {
         if (!isPending && !error && !data) {
             client.clear();
             location.replace('/sign-in?next=' + encodeURIComponent(location.pathname + location.search));
         }
     }, [data, error, isPending, client]);
-    if (!data)
+    if (admin && policy.isError)
+        return (
+            <Shell title={title}>
+                <Button onClick={() => void policy.refetch()}>Retry security check</Button>
+            </Shell>
+        );
+    if (!data || enroll || (admin && policy.isPending))
         return (
             <Shell title={title}>
                 {error ? (
@@ -54,7 +73,7 @@ export function Private({ title, children }: { title: string; children: (session
                 </>
             }
         >
-            {children(data)}
+            {children(data, required)}
         </Shell>
     );
 }

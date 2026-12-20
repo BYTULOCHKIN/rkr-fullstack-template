@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { auth } from '@/services/identity';
 import s from './access.module.css';
 import { AccountForm, check } from './AccountForm';
+import { Challenge } from './Challenge';
 import { Google } from './Google';
 
 export function Signin() {
@@ -16,6 +17,7 @@ export function Signin() {
     useEffect(() => {
         if (data?.user.emailVerified) location.replace(next);
     }, [data, next]);
+    if (params.get('twoFactor') === '1') return <Challenge next={next} />;
     return (
         <AccountForm
             title="Welcome back"
@@ -33,7 +35,12 @@ export function Signin() {
             }
             onFailure={<a href="/verify-email">Resend verification email</a>}
             action={async ({ email, password, remember }) => {
-                check(await auth.signIn.email({ email, password, rememberMe: remember === 'on' }));
+                const result = await auth.signIn.email({ email, password, rememberMe: remember === 'on' });
+                check(result);
+                if (result.data && 'twoFactorRedirect' in result.data && result.data.twoFactorRedirect) {
+                    location.replace('/sign-in?twoFactor=1&next=' + encodeURIComponent(next));
+                    return;
+                }
                 location.replace(next);
             }}
         >

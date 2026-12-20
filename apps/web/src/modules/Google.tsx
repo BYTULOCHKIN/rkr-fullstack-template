@@ -1,16 +1,9 @@
-import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { z } from 'zod';
-import { request } from '@/lib/http';
-import { auth } from '@/services/identity';
+import { auth, useProviders } from '@/services/identity';
 import { Button } from '@/components/Button/Button';
 
 export function Google() {
-    const providers = useQuery({
-        queryKey: ['providers'],
-        queryFn: ({ signal }) => request('v1/providers', z.object({ google: z.boolean() }), { signal }),
-        throwOnError: false,
-    });
+    const providers = useProviders();
     if (!providers.data?.google) return null;
     return (
         <Button

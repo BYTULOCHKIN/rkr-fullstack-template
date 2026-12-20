@@ -43,5 +43,8 @@ RESEND_API_KEY=replace_with_server_secret
 | Відновлення пароля | Поточна адреса | Reset your password |
 | Погодження зміни адреси | Попередня адреса | Confirm email change |
 | Зміна пароля | Поточна адреса | Your password changed |
+| Увімкнення 2FA | Поточна адреса | Two-factor authentication enabled |
+| Вимкнення 2FA | Поточна адреса | Two-factor authentication disabled |
+| Заміна резервних кодів | Поточна адреса | New backup codes generated |
 
 Після погодження зміни адреси Better Auth надсилає ще один лист на нову адресу. Сповіщення про зміну пароля не містить посилань.
