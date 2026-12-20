@@ -13,8 +13,6 @@ export function identity(client: ReturnType<typeof connect>, send: Deliver) {
         .refine((v) => new URL(v).origin === v)
         .parse(process.env.APP_URL || 'http://localhost:9777');
     if (process.env.NODE_ENV === 'production' && !baseURL.startsWith('https://')) throw Error('APP_URL must use HTTPS');
-    if (process.env.NODE_ENV === 'production' && (!process.env.SMTP_URL || !process.env.MAIL_FROM))
-        throw Error('SMTP_URL and MAIL_FROM are required');
     const secret = process.env.BETTER_AUTH_SECRET;
     if (!secret || secret.length < 32) throw Error('Set BETTER_AUTH_SECRET (32+ characters)');
     return betterAuth({

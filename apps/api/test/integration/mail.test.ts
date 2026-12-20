@@ -1,6 +1,6 @@
 import { createServer } from 'node:net';
 import { it, vi, expect } from 'vitest';
-import { deliver } from '../../src/mail.js';
+import { createMailer } from '../../src/mail.js';
 it('delivers both email formats over local SMTP', async () => {
     let message = '';
     const server = createServer((socket) => {
@@ -38,7 +38,8 @@ it('delivers both email formats over local SMTP', async () => {
         if (!addr || typeof addr === 'string') throw Error('Missing SMTP address');
         vi.stubEnv('SMTP_URL', 'smtp://127.0.0.1:' + addr.port);
         vi.stubEnv('MAIL_FROM', 'mail@example.test');
-        await deliver('member@example.test', 'Verify your email', 'https://example.test/verify');
+        vi.stubEnv('MAIL_PROVIDER', 'smtp');
+        await createMailer(process.env)('member@example.test', 'Verify your email', 'https://example.test/verify');
         expect(message).toContain('Subject: Verify your email');
         expect(message).toContain('text/html');
         expect(message).toContain('text/plain');

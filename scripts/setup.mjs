@@ -18,6 +18,7 @@ const defaults = {
     APP_URL: "http://localhost:9777",
     BETTER_AUTH_SECRET: secret(),
     MAIL_FROM: "RKR Studio <hello@example.test>",
+    MAIL_PROVIDER: "smtp",
     SMTP_URL: "smtp://127.0.0.1:1025",
 };
 if (!external)
@@ -33,7 +34,7 @@ if (missing.length)
         { mode: 0o600 },
     );
 const cfg = { ...defaults, ...local };
-if (cfg.BETTER_AUTH_SECRET.length < 32 || !cfg.SMTP_URL)
+if (cfg.BETTER_AUTH_SECRET.length < 32 || (cfg.MAIL_PROVIDER === "smtp" && !cfg.SMTP_URL))
     throw Error("Set BETTER_AUTH_SECRET and SMTP_URL or let setup create a fresh .env");
 const url = external ? process.env.DATABASE_URL || local.DATABASE_URL : cfg.DATABASE_URL;
 if (!url || !["localhost", "127.0.0.1"].includes(new URL(url).hostname))

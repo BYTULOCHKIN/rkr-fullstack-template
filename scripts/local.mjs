@@ -1,3 +1,4 @@
+import { startMailpit } from "./mailpit.mjs";
 import EmbeddedPostgres from "embedded-postgres";
 import { resolve } from "node:path";
 import { randomBytes } from "node:crypto";
@@ -28,6 +29,7 @@ const pg = new EmbeddedPostgres({
 });
 if (!existsSync(resolve(databaseDir, "PG_VERSION"))) await pg.initialise();
 await pg.start();
+let mailpit;
 try {
     const url = "postgres://postgres:" + password + "@127.0.0.1:55439/postgres";
     const client = connect(url);
@@ -37,7 +39,7 @@ try {
     } finally {
         await client.pool.end();
     }
-    console.log("Local database ready. Look for email links in .local-data/mail/");
+    console.log("Local database ready.");
     if (process.argv.includes("--admin")) {
         const { bootstrap } = await import("@rkr/database");
         const db = connect(url);
@@ -47,6 +49,7 @@ try {
             await db.pool.end();
         }
     } else if (!process.argv.includes("--check")) {
+        mailpit = await startMailpit(dir);
         const dev = spawn(process.execPath, [process.env.npm_execpath, "run", "dev"], {
             stdio: "inherit",
             env: {
@@ -55,7 +58,9 @@ try {
                 APP_URL: "http://localhost:9777",
                 DATABASE_URL: url,
                 BETTER_AUTH_SECRET: secret,
-                DEV_MAIL_DIR: resolve(dir, "mail"),
+                MAIL_PROVIDER: "smtp",
+                SMTP_URL: "smtp://127.0.0.1:1025",
+                RESEND_API_KEY: "",
             },
         });
         process.exitCode = await new Promise((ok, fail) =>
@@ -63,5 +68,6 @@ try {
         );
     }
 } finally {
+    mailpit?.kill();
     await pg.stop();
 }

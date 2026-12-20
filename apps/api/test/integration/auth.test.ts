@@ -5,7 +5,9 @@ import { createApp } from '../../src/app.js';
 import { Database } from '../../src/database.js';
 it('verifies an email before allowing login', async () => {
     const outbox: string[] = [];
-    const app = await createApp(async (_to, _subject, url) => {
+    const subjects: string[] = [];
+    const app = await createApp(async (_to, subject, url) => {
+        subjects.push(subject);
         if (url) outbox.push(url);
     });
     try {
@@ -23,6 +25,7 @@ it('verifies an email before allowing login', async () => {
         await post('sign-in/email', credentials).expect(403);
         await post('send-verification-email', { email: credentials.email }).expect(200);
         expect(outbox).toHaveLength(2);
+        expect(subjects).toEqual(['Verify your email', 'Verify your email']);
         const url = new URL(outbox[1]);
         await agent.get(url.pathname + url.search).expect(302);
         await agent.get('/api/v1/me').expect(401);
@@ -70,12 +73,14 @@ it('verifies an email before allowing login', async () => {
             newPassword: 'another-long-password',
             revokeOtherSessions: true,
         }).expect(200);
+        expect(subjects.at(-1)).toBe('Your password changed');
         await post('sign-out', {}).expect(200);
         await agent.get('/api/v1/me').expect(401);
         await post('request-password-reset', {
             email: credentials.email,
             redirectTo: 'http://localhost:9777/reset-password',
         }).expect(200);
+        expect(subjects.at(-1)).toBe('Reset your password');
         const token = new URL(outbox.at(-1)!).pathname.split('/').pop();
         const body = { newPassword: 'yet-another-password', token };
         await post('reset-password', body).expect(200);
@@ -83,6 +88,7 @@ it('verifies an email before allowing login', async () => {
         await post('sign-in/email', { email: credentials.email, password: body.newPassword }).expect(200);
         const email = 'changed@example.test';
         await post('change-email', { newEmail: email, callbackURL: '/settings/profile' }).expect(200);
+        expect(subjects.at(-1)).toBe('Confirm email change');
         const follow = async () => {
             const link = new URL(outbox.at(-1)!);
             await agent.get(link.pathname + link.search).expect(302);

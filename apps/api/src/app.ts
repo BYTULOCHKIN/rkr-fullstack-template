@@ -9,7 +9,7 @@ import { fromNodeHeaders } from 'better-auth/node';
 import type { Request, Response, NextFunction } from 'express';
 import { Access, Current, Public, type Member } from './access.js';
 import { identity, google } from './auth.js';
-import { deliver, type Deliver } from './mail.js';
+import { createMailer, type Deliver } from './mail.js';
 import { toNodeHandler } from 'better-auth/node';
 import { configureHttp } from './http.js';
 import { health } from '@rkr/contracts';
@@ -73,12 +73,12 @@ class Profile {
     providers: [Database, { provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 class AppModule {}
-export async function createApp(send: Deliver = deliver) {
+export async function createApp(send?: Deliver) {
     const app = await NestFactory.create(AppModule, { logger: false });
     if (process.env.TRUST_PROXY === '1') app.getHttpAdapter().getInstance().set('trust proxy', 1);
     configureHttp(app);
     const client = app.get(Database).client;
-    const auth = client ? identity(client, send) : undefined;
+    const auth = client ? identity(client, send ?? createMailer(process.env)) : undefined;
     app.useGlobalGuards(new Access(auth));
     if (auth) {
         app.use('/api/auth/change-email', async (req: Request, res: Response, next: NextFunction) => {

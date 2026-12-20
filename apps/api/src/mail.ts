@@ -1,40 +1,36 @@
-import { randomUUID } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import { render } from '@react-email/render';
-import { createElement as h } from 'react';
 import nodemailer from 'nodemailer';
-export type Deliver = (to: string, subject: string, url?: string) => Promise<void>;
-export const deliver: Deliver = async (to, subject, url) => {
-    if (process.env.NODE_ENV === 'development' && process.env.DEV_MAIL_DIR) {
-        const folder = process.env.DEV_MAIL_DIR;
-        await mkdir(folder, { recursive: true, mode: 0o700 });
-        await writeFile(
-            join(folder, Date.now() + '-' + randomUUID() + '.txt'),
-            [to, subject, url].filter(Boolean).join('\n'),
-            { mode: 0o600 },
-        );
-        return;
+import { renderMail, type Subject } from './mail-template.js';
+
+export type Deliver = (to: string, subject: Subject, url?: string) => Promise<void>;
+
+export function mailSettings(env: NodeJS.ProcessEnv) {
+    const provider = env.MAIL_PROVIDER || 'smtp';
+    const from = env.MAIL_FROM?.trim();
+    if ((env.NODE_ENV === 'production' || provider === 'resend') && !from)
+        throw Error('Set MAIL_FROM for the sending domain');
+    const sender = from || 'RKR Studio <hello@example.test>';
+    const brand = env.MAIL_BRAND?.trim() || sender.match(/^([^<]+)</)?.[1].trim() || 'RKR Studio';
+    if (provider === 'resend') {
+        const pass = env.RESEND_API_KEY?.trim();
+        if (!pass) throw Error('Set RESEND_API_KEY for Resend');
+        return {
+            from: sender,
+            brand,
+            transport: { host: 'smtp.resend.com', port: 465, secure: true, auth: { user: 'resend', pass } },
+        };
     }
-    const smtp = nodemailer.createTransport(process.env.SMTP_URL || 'smtp://127.0.0.1:1025');
-    const html = await render(
-        h(
-            'html',
-            { lang: 'en' },
-            h(
-                'body',
-                null,
-                h('h1', null, 'RKR Studio'),
-                h('p', null, subject),
-                url ? h('a', { href: url }, 'Continue') : null,
-            ),
-        ),
-    );
-    await smtp.sendMail({
-        from: process.env.MAIL_FROM || 'RKR Studio <hello@example.test>',
-        to,
-        subject,
-        html,
-        text: [subject, url].filter(Boolean).join('\n'),
-    });
-};
+    if (provider !== 'smtp') throw Error('MAIL_PROVIDER must be smtp or resend');
+    if (!env.SMTP_URL && env.NODE_ENV === 'production') throw Error('Set SMTP_URL for SMTP delivery');
+    const transport = env.SMTP_URL || 'smtp://127.0.0.1:1025';
+    if (!/^smtps?:\/\//.test(transport)) throw Error('SMTP_URL must start with smtp:// or smtps://');
+    return { from: sender, brand, transport };
+}
+
+export function createMailer(env: NodeJS.ProcessEnv): Deliver {
+    const { from, brand, transport } = mailSettings(env);
+    const smtp = nodemailer.createTransport(transport);
+    return async (to, subject, url) => {
+        const content = await renderMail(brand, subject, url);
+        await smtp.sendMail({ from, to, subject, ...content });
+    };
+}

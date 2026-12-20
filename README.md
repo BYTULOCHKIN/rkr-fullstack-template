@@ -6,7 +6,7 @@ React 19 and NestJS 11 on Node 24. PostgreSQL 18 stores Better Auth sessions and
 
 ### Without Docker on Windows
 
-Run `npm ci`, then `npm run dev:local` from the root. This starts embedded PostgreSQL on 127.0.0.1:55439, migrates it and runs both applications. Open http://localhost:9777. Find verification and recovery messages as text files under `.local-data/mail`. This private, ignored directory contains development secrets and user data. Keep it local. This mode uses a separate database from Docker. To promote a verified user, stop local dev, run `npm run dev:local -- --admin email@example.com` and restart.
+Run `npm ci`, then `npm run dev:local` from the root. This starts embedded PostgreSQL on 127.0.0.1:55439, runs migrations and launches Mailpit and both applications. The first run needs GitHub access and system tar for the pinned Mailpit download. Register at [the web app](http://localhost:9777/sign-up), open [Mailpit](http://localhost:8025) and click Verify email. This mode always captures mail locally, including when Resend is configured. Keep .local-data private. This mode uses a separate database from Docker. To promote a verified user, stop local dev, run `npm run dev:local -- --admin email@example.com` and restart.
 
 ### With Docker
 
@@ -38,7 +38,10 @@ Follow the [Google OAuth setup guide and reusable checklist (Українськ�
 | BETTER_AUTH_SECRET | Per-environment random secret, at least 32 characters |
 | POSTGRES_PASSWORD | Local Compose database password, generated once |
 | DATABASE_URL | PostgreSQL connection string for the API and migrations |
-| SMTP_URL, MAIL_FROM | Server-only SMTP transport and sender |
+| MAIL_PROVIDER | smtp (default) or resend. See the [email guide](docs/email.md) for local mail and deployment. |
+| MAIL_FROM, MAIL_BRAND | Server sender address and optional display brand for the Mono templates |
+| SMTP_URL | Server-only SMTP URL in smtp mode |
+| RESEND_API_KEY | Server secret required in resend mode |
 | GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET | Supply both to enable Google. Register APP_URL followed by /api/auth/callback/google with Google. |
 | PORT, HOST | API port and bind address. If changing the port export PORT to both dev processes. |
 | TRUST_PROXY | Only set to 1 behind a single trusted proxy |
