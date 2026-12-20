@@ -11,6 +11,8 @@ export function Verify() {
                 check(await auth.sendVerificationEmail({ email, callbackURL: '/sign-in' }));
                 return 'Check your inbox.';
             }}
-        />
+        >
+            <a href="/sign-in">Back to sign in</a>
+        </AccountForm>
     );
 }

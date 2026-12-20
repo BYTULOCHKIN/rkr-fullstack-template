@@ -6,4 +6,4 @@ The server treats the application origin as the only trusted browser writer. Pri
 
 Google authorization is simulated at the provider boundary. Captured links verify application behavior. A loopback SMTP fixture separately checks HTML and plain text delivery. Validate real OAuth consent, SMTP deliverability, proxy addresses, backups and recovery against staging before launch.
 
-Axe marked text over gradients for manual contrast review. At the darkest light-theme and lightest dark-theme gradient stops, accent on tint is 6.00 and 6.66. Muted text on subtle is 6.78 and 8.66. Primary action contrast is 7.05 and 8.38. Check rendered results again when changing artwork or tokens.
+The Mono entry artwork is decorative. With the default brand, the lowest sampled contrast of white text against the artwork was 6.2:1 across nine Chromium viewport sizes from 320 to 2560 CSS pixels, at rest and on hover. Check again when replacing the artwork or changing the brand. Test keyboard toggling, saved light and dark modes and reduced motion.

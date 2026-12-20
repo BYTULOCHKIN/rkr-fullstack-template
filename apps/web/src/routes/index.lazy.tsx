@@ -1,6 +1,4 @@
 import { createLazyFileRoute } from '@tanstack/react-router';
-import Home from '@/modules/Home';
+import { Signin } from '@/modules/Signin';
 
-export const Route = createLazyFileRoute('/')({
-    component: Home,
-});
+export const Route = createLazyFileRoute('/')({ component: Signin });

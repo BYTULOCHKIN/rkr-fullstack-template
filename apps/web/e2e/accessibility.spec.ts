@@ -18,15 +18,15 @@ async function audit(page: Page, state: string) {
 test('theme, narrow reflow, form messages and button variants', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 720 });
     await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
-    await page.goto('./');
-    const theme = page.getByLabel('Color theme');
-    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(19, 17, 29)');
+    await page.goto('./examples');
+    const theme = page.getByRole('button', { name: 'Toggle theme' });
+    await expect(page.locator('body')).toHaveCSS('color-scheme', 'dark');
     await expect(page.locator('body')).toHaveJSProperty('scrollWidth', 320);
     await expect(page.getByRole('button', { name: 'Saving' })).toHaveAttribute('aria-busy', 'true');
     await audit(page, 'dark');
-    await theme.selectOption('light');
+    await theme.click();
     await page.reload();
-    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await expect(page.locator('body')).toHaveCSS('color-scheme', 'light');
     const email = page.getByRole('textbox', { name: 'Email' });
     await email.fill('invalid');
     await page.getByRole('button', { name: 'Check email' }).click();
@@ -40,7 +40,7 @@ test('theme, narrow reflow, form messages and button variants', async ({ page })
     await expect(page.getByText('Enter a valid email address.')).toBeHidden();
 });
 test('skip link, stable disabled focus, modal containment and return', async ({ page }) => {
-    await page.goto('./');
+    await page.goto('./examples');
     await page.getByRole('main').waitFor();
     await page.keyboard.press('Tab');
     const skip = page.getByRole('link', { name: 'Skip to content' });
@@ -95,8 +95,8 @@ test('unknown page has a way back', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await audit(page, 'missing-dark');
     await page.getByRole('link', { name: 'Go home' }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Project');
-    await expect(page.locator('div[role=status].sr-only')).toHaveText('Project workspace.');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Welcome back');
+    await expect(page.locator('div[role=status].sr-only')).toHaveText('Welcome back');
 });
 test('route error offers a keyboard retry without revealing internal details', async ({ page }) => {
     // Simulate a failed page render in the lazy route without a production test URL.
@@ -127,7 +127,7 @@ test('route error offers a keyboard retry without revealing internal details', a
 test('keyboard focus in forced colors', async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'Forced colors emulation in Chromium');
     await page.emulateMedia({ forcedColors: 'active' });
-    await page.goto('./');
+    await page.goto('./examples');
     const button = page.getByLabel('Increase');
     await button.focus();
     await expect(button).toHaveCSS('outline-style', 'solid');

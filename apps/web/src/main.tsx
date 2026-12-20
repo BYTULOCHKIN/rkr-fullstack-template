@@ -4,8 +4,7 @@ import { AppProviders } from '@/app/AppProviders';
 import { env } from '@/app/env';
 
 import '@/styles/index.css';
-import '@fontsource/poppins/latin-400.css';
-import '@fontsource/poppins/latin-700.css';
+import '@fontsource-variable/geist-mono';
 
 if (import.meta.env.DEV && import.meta.env.MODE === 'scan')
     void import('react-scan').then(({ scan }) => {

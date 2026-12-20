@@ -9,13 +9,15 @@
     min-width: var(--height);
     padding: 6px 18px;
     cursor: pointer;
-    font-weight: 700;
+    font-weight: 550;
     line-height: 1.35;
     background: var(--action);
     color: var(--action-text);
     border: 1px solid transparent;
-    border-radius: 10px;
-    transition: background-color 0.15s ease;
+    border-radius: var(--radius);
+    transition:
+        filter 0.15s ease,
+        background-color 0.15s ease;
 }
 
 .wrap[data-button-size="medium"] {
@@ -35,7 +37,7 @@
 .wrap[data-button-variant="secondary"] {
     color: var(--ink);
     background: var(--subtle);
-    border-color: var(--control);
+    border-color: var(--line);
 }
 
 .wrap:is([data-button-variant="ghost"], [data-button-variant="icon"], [data-button-variant="link"]) {
@@ -58,7 +60,7 @@
 }
 
 .wrap:not([data-disabled]):hover {
-    box-shadow: inset 0 0 0 2px currentcolor;
+    filter: brightness(0.88);
 }
 
 .wrap[data-disabled] {

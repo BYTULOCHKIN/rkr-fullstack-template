@@ -15,6 +15,7 @@ import { Route as rootRouteImport } from './routes/__root'
 const IndexLazyRouteImport = createFileRoute('/')()
 const R403LazyRouteImport = createFileRoute('/403')()
 const DashboardLazyRouteImport = createFileRoute('/dashboard')()
+const ExamplesLazyRouteImport = createFileRoute('/examples')()
 const ForgotPasswordLazyRouteImport = createFileRoute('/forgot-password')()
 const ProjectsLazyRouteImport = createFileRoute('/projects')()
 const ResetPasswordLazyRouteImport = createFileRoute('/reset-password')()
@@ -49,6 +50,11 @@ const DashboardLazyRoute = DashboardLazyRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/dashboard.lazy').then((d) => d.Route))
+const ExamplesLazyRoute = ExamplesLazyRouteImport.update({
+  id: '/examples',
+  path: '/examples',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() => import('./routes/examples.lazy').then((d) => d.Route))
 const ForgotPasswordLazyRoute = ForgotPasswordLazyRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
@@ -142,6 +148,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexLazyRoute
   '/403': typeof R403LazyRoute
   '/dashboard': typeof DashboardLazyRoute
+  '/examples': typeof ExamplesLazyRoute
   '/forgot-password': typeof ForgotPasswordLazyRoute
   '/projects': typeof ProjectsLazyRoute
   '/reset-password': typeof ResetPasswordLazyRoute
@@ -161,6 +168,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexLazyRoute
   '/403': typeof R403LazyRoute
   '/dashboard': typeof DashboardLazyRoute
+  '/examples': typeof ExamplesLazyRoute
   '/forgot-password': typeof ForgotPasswordLazyRoute
   '/projects': typeof ProjectsLazyRoute
   '/reset-password': typeof ResetPasswordLazyRoute
@@ -181,6 +189,7 @@ export interface FileRoutesById {
   '/': typeof IndexLazyRoute
   '/403': typeof R403LazyRoute
   '/dashboard': typeof DashboardLazyRoute
+  '/examples': typeof ExamplesLazyRoute
   '/forgot-password': typeof ForgotPasswordLazyRoute
   '/projects': typeof ProjectsLazyRoute
   '/reset-password': typeof ResetPasswordLazyRoute
@@ -202,6 +211,7 @@ export interface FileRouteTypes {
     | '/'
     | '/403'
     | '/dashboard'
+    | '/examples'
     | '/forgot-password'
     | '/projects'
     | '/reset-password'
@@ -221,6 +231,7 @@ export interface FileRouteTypes {
     | '/'
     | '/403'
     | '/dashboard'
+    | '/examples'
     | '/forgot-password'
     | '/projects'
     | '/reset-password'
@@ -240,6 +251,7 @@ export interface FileRouteTypes {
     | '/'
     | '/403'
     | '/dashboard'
+    | '/examples'
     | '/forgot-password'
     | '/projects'
     | '/reset-password'
@@ -260,6 +272,7 @@ export interface RootRouteChildren {
   IndexLazyRoute: typeof IndexLazyRoute
   R403LazyRoute: typeof R403LazyRoute
   DashboardLazyRoute: typeof DashboardLazyRoute
+  ExamplesLazyRoute: typeof ExamplesLazyRoute
   ForgotPasswordLazyRoute: typeof ForgotPasswordLazyRoute
   ProjectsLazyRoute: typeof ProjectsLazyRoute
   ResetPasswordLazyRoute: typeof ResetPasswordLazyRoute
@@ -297,6 +310,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/examples': {
+      id: '/examples'
+      path: '/examples'
+      fullPath: '/examples'
+      preLoaderRoute: typeof ExamplesLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/forgot-password': {
@@ -404,6 +424,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexLazyRoute: IndexLazyRoute,
   R403LazyRoute: R403LazyRoute,
   DashboardLazyRoute: DashboardLazyRoute,
+  ExamplesLazyRoute: ExamplesLazyRoute,
   ForgotPasswordLazyRoute: ForgotPasswordLazyRoute,
   ProjectsLazyRoute: ProjectsLazyRoute,
   ResetPasswordLazyRoute: ResetPasswordLazyRoute,

@@ -14,6 +14,7 @@ export function Google() {
     if (!providers.data?.google) return null;
     return (
         <Button
+            variant="secondary"
             onClick={async () => {
                 try {
                     const r = await auth.signIn.social({

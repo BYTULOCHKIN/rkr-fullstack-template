@@ -9,8 +9,8 @@ function Illustration({ missing }: { missing: boolean }) {
         <svg className={s.art} viewBox="0 0 320 212" fill="none" aria-hidden="true">
             <defs>
                 <linearGradient id="sheet" x1="0" y1="0" x2="1" y2="1">
-                    <stop stopColor="#aa98ff" />
-                    <stop offset="1" stopColor="#4922ce" />
+                    <stop stopColor="#999999" />
+                    <stop offset="1" stopColor="#333333" />
                 </linearGradient>
             </defs>
             <ellipse cx="160" cy="196" rx="76" ry="6" fill="var(--tint)" />
@@ -37,11 +37,11 @@ function Illustration({ missing }: { missing: boolean }) {
                 />
                 <path
                     d="M108 22h71l35 36v100q0 16-16 16h-90q-16 0-16-16V38q0-16 16-16"
-                    fill="#4420b9"
+                    fill="#333333"
                     transform="translate(-3 6)"
                 />
                 <path d="M108 22h71l35 36v100q0 16-16 16h-90q-16 0-16-16V38q0-16 16-16" fill="url(#sheet)" />
-                <path d="M179 22v24q0 12 12 12h23" fill="#ded6ff" />
+                <path d="M179 22v24q0 12 12 12h23" fill="#eeeeee" />
                 {missing ? (
                     <text x="153" y="115" textAnchor="middle" fill="white" fontSize="42" fontWeight="700">
                         404
@@ -51,9 +51,9 @@ function Illustration({ missing }: { missing: boolean }) {
                 )}
             </g>
             {missing && (
-                <g className={s.lens} stroke="#321687" strokeWidth="9" strokeLinecap="round">
+                <g className={s.lens} stroke="#242424" strokeWidth="9" strokeLinecap="round">
                     <path d="m224 153 24 26" />
-                    <circle cx="205" cy="134" r="29" fill="#e6dfff" fillOpacity=".8" />
+                    <circle cx="205" cy="134" r="29" fill="#e5e5e5" fillOpacity=".8" />
                     <path d="M190 132q1-10 11-13" stroke="white" strokeWidth="5" />
                 </g>
             )}

@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 
 test('keyboard, motion preferences and accessible startup', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('./');
+    await page.goto('./examples');
     await expect(page.getByRole('main')).toBeVisible();
     await expect(page.locator('header img')).toHaveJSProperty('complete', true);
     expect(
@@ -38,7 +38,7 @@ test('keyboard, motion preferences and accessible startup', async ({ page }) => 
 });
 test('mobile search filters and selects a result', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto('./');
+    await page.goto('./examples');
     const input = page.getByRole('combobox', { name: 'Search examples' });
     await input.fill('dial');
     await expect(page.getByRole('listbox').getByRole('option')).toHaveCount(1);

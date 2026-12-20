@@ -64,7 +64,7 @@ test('verified member manages a private project', async ({ page }) => {
     await page.goto('/settings/sessions');
     await expect(page.getByText('This device')).toBeVisible();
     await click('Sign out');
-    await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
     await page.goto('/forgot-password');
     await fill('Email', email);
     await click('Send reset link');
@@ -72,7 +72,7 @@ test('verified member manages a private project', async ({ page }) => {
     await page.goto(await readFile(link, 'utf8'));
     await fill('New password', randomUUID());
     await click('Save password');
-    await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
     await page.goto('/projects');
-    await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
 });

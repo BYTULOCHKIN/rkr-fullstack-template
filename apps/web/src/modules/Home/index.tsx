@@ -24,11 +24,11 @@ export default function Home() {
                 <div className={s.hero}>
                     <small>REACT / NESTJS / POSTGRESQL</small>
                     <h1>
-                        Project
+                        Component
                         <br />
-                        workspace<span>.</span>
+                        gallery<span>.</span>
                     </h1>
-                    <p>Plan your next project and keep your work private.</p>
+                    <p>Explore the interface components.</p>
                     <div ref={art} className={s.art} aria-hidden="true">
                         <i />
                         <i />

@@ -5,6 +5,7 @@ export function Signup() {
     return (
         <AccountForm
             title="Create account"
+            description="Set up your workspace."
             inputs={['name', 'email', 'newPassword']}
             submit="Sign up"
             action={async ({ name, email, newPassword }) => {

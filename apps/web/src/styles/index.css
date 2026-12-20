@@ -1,35 +1,71 @@
 @import url("./reset.css");
 
 :root {
-    color-scheme: light dark;
+    color-scheme: light;
 
-    --canvas: light-dark(#ffffff, #13111d);
-    --surface: light-dark(#ffffff, #211e30);
-    --subtle: light-dark(#f4f2fd, #2c2546);
-    --tint: light-dark(#ded5ff, #403563);
-    --ink: light-dark(#1d1931, #faf9ff);
-    --muted: light-dark(#57516c, #cbc6dc);
-    --line: light-dark(#dedce6, #514b66);
-    --control: light-dark(#797389, #aca3c1);
-    --accent: light-dark(#5029ca, #d1c0ff);
-    --action: light-dark(#5935dd, #beaaff);
-    --action-text: light-dark(#ffffff, #211343);
-    --error: light-dark(#ad1634, #ff9bb2);
-    --ring: var(--accent);
+    --canvas: light-dark(oklch(100% 0 0deg), oklch(14.48% 0 0deg));
+    --ink: light-dark(oklch(14.48% 0 0deg), oklch(98.51% 0 0deg));
+    --surface: light-dark(oklch(100% 0 0deg), oklch(21.34% 0 0deg));
+    --subtle: light-dark(oklch(97.02% 0 0deg), oklch(26.86% 0 0deg));
+    --tint: light-dark(oklch(92.19% 0 0deg), oklch(37.15% 0 0deg));
+    --muted: light-dark(oklch(51.6% 0 0deg), oklch(70.9% 0 0deg));
+    --line: light-dark(oklch(92.19% 0 0deg), oklch(34.07% 0 0deg));
+    --input: light-dark(oklch(92.19% 0 0deg), oklch(43.86% 0 0deg));
+    --control: light-dark(oklch(55.55% 0 0deg), oklch(70.9% 0 0deg));
+    --accent: var(--ink);
+    --action: light-dark(oklch(20.46% 0 0deg), oklch(98.51% 0 0deg));
+    --action-text: light-dark(oklch(98.51% 0 0deg), oklch(20.46% 0 0deg));
+    --error: light-dark(#b91c1c, #ff9999);
+    --ring: var(--ink);
+    --radius: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        color-scheme: dark;
+    }
 }
 
 :root[data-theme="dark"] {
     color-scheme: dark;
 }
 
-:root[data-theme="light"] {
-    color-scheme: light;
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+    z-index: 0;
+}
+
+::view-transition-new(root) {
+    z-index: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    ::view-transition-new(root) {
+        animation: reveal 0.4s ease-in-out forwards;
+    }
+}
+
+@keyframes reveal {
+    from {
+        clip-path: circle(0% at var(--reveal-x, 50%) var(--reveal-y, 50%));
+        opacity: 0.7;
+    }
+
+    to {
+        clip-path: circle(150% at var(--reveal-x, 50%) var(--reveal-y, 50%));
+        opacity: 1;
+    }
 }
 
 body {
     background: var(--canvas);
     color: var(--ink);
-    font-family: "Poppins", sans-serif;
+    font-family: "Geist Mono Variable", monospace;
 }
 
 a {
@@ -79,7 +115,7 @@ input::placeholder {
     z-index: 10;
     background: var(--surface);
     padding: 12px;
-    border-radius: 8px;
+    border-radius: var(--radius);
 }
 
 .skip:not(:focus) {

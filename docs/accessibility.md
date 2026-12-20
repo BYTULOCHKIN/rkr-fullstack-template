@@ -20,7 +20,7 @@ Check the following manually with NVDA and Firefox or Chrome on Windows, and Voi
 
 1. Navigate by headings and landmarks. Verify the skip link and page change announcements.
 2. Open search using the displayed keyboard shortcut. Verify result count, active option and selection announcements. Try a query with no matches.
-3. Change the counter to zero. Confirm focus stays on Decrease and the unavailable state and count are announced.
+3. On /examples, change the counter to zero. Confirm focus stays on Decrease and the unavailable state and count are announced.
 4. Submit an invalid email. Check the label, error and description, correct the value and confirm success.
 5. Open a dialog, confirm its title and description, and close it using both Escape and the close button.
 6. Check text at 200% zoom and reflow at 320 CSS pixels. Verify each theme and motion preference.

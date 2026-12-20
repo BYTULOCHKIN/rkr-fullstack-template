@@ -4,7 +4,7 @@
     align-items: center;
     gap: 10px;
     border: 1px solid var(--control);
-    border-radius: 12px;
+    border-radius: var(--radius);
     width: min(100%, 360px);
     padding: 10px 14px;
     background: var(--surface);
@@ -27,7 +27,7 @@
     background: var(--subtle);
     font-size: 13px;
     padding: 3px 7px;
-    border-radius: 5px;
+    border-radius: var(--radius);
 }
 
 .panel {
@@ -39,8 +39,7 @@
     padding: 8px;
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 14px;
-    box-shadow: 0 16px 36px #1d193124;
+    border-radius: var(--radius);
     max-height: min(50dvh, 320px);
     overflow: auto;
 }
@@ -48,7 +47,7 @@
 .panel [role="option"] {
     padding: 10px 14px;
     cursor: pointer;
-    border-radius: 8px;
+    border-radius: var(--radius);
 }
 
 .panel [data-highlighted] {

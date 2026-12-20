@@ -1,7 +1,7 @@
 .backdrop {
     position: fixed;
     inset: 0;
-    background: #100c23a6;
+    background: #000000a6;
     z-index: 20;
 }
 
@@ -19,7 +19,7 @@
     background: var(--surface);
     color: var(--ink);
     border: 1px solid var(--line);
-    border-radius: 18px;
+    border-radius: var(--radius);
 }
 
 .popup p {
